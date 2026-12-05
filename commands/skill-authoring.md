@@ -1,5 +1,6 @@
 ---
 description: "Review an existing SKILL.md or command draft, or distill explicit source material into a reusable skill or command."
+disable-model-invocation: true
 ---
 
 # /skill-authoring
@@ -12,6 +13,8 @@ Choose the mode that matches the request:
 ## Shared quality criteria
 
 A useful skill or command activates for a concrete task, adds guidance the model needs, and defines a recognizable finished result.
+
+Choose installation scope, invocation and packaging independently. Let the agent reach reusable judgments when useful. Reserve user-started workflows for explicit invocation and check each target provider's metadata. A manual workflow with supporting files can stay a skill. Keep independently installed commands usable when optional skills are missing. Pass decisions and evidence between stages without silently starting another manual workflow.
 
 - **Trigger:** describe the concrete capability and when the task arises. Remove broad keywords, long synonym lists, and "always load" pressure; add exclusions only for likely routing confusion.
 - **Context:** load documentation and examples on demand. Put substantial background or examples in supporting files only when useful, with a clear loading condition and no core duplication.

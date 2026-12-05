@@ -32,6 +32,7 @@
 | `meta.target.cloudId` / `projectKey` | `cloudId` / `projectKey` |
 | `meta.target.issue_type` | `issueType` |
 | `card.summary` | `summary`（原字，含前綴，不再拼接） |
+| `card.blocked_by` | 描述中的前置卡。需要 Jira 連結時依主流程授權，以穩定 ID 查對方的 `key`，核對阻擋方向 |
 | 描述組裝模板（見 `requirement-breakdown` 的 `breakdown-json-format.md`） | `description`，`contentFormat: "markdown"` |
 | `meta.target.label` | `labels: [label]` |
 | `meta.target.assignee` | `assignee`（頂層參數，accountId） |

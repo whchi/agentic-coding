@@ -4,7 +4,9 @@ These evals measure whether an agent activates the intended skills for a prompt.
 
 The runner starts a fresh adapter process in a fresh temporary working directory for every trial. It copies only the skill sources into that workspace; cases, expectations, and prior results are not included.
 
-The adapter is a trusted boundary. It receives the isolated bundle path through `SKILL_EVAL_SKILLS_DIR` and must install or expose those skills to a fresh agent invocation without passing repository eval files to the agent.
+The adapter is a trusted boundary. It receives the isolated bundle path through `SKILL_EVAL_SKILLS_DIR` and must install or expose those skills to a fresh agent invocation without passing repository eval files to the agent. Isolate personal and plugin copies, and preserve invocation metadata. For explicit `/correct` and `/reflect` cases use the provider's actual invocation mechanism (e.g. explicit Codex skill selection). Sending plain text alone may never select a manual skill.
+
+These runners package skills only. Check command packaging with `python3 tests/skill-consolidation-smoke.py`. When evaluating commands interactively, verify that `to-spec` preserves an existing feature's status and counters and that `architecture-review` can assess unchanged code without editing it. Record which provider and installed entry were exercised. Schema validation and mock adapters establish harness behavior only.
 
 ## Files
 

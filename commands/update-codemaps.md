@@ -1,5 +1,6 @@
 ---
 description: "Create or refresh architecture codemaps after structural changes or when the user requests a codebase map."
+disable-model-invocation: true
 ---
 
 # /update-codemaps

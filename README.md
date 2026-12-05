@@ -4,6 +4,22 @@ My agentic coding assets — engineering-focused skills, commands, and reference
 
 This repo is built primarily for software engineering work. In this context, `global-skills/` means "reusable across engineering projects", not "useful for every possible Codex conversation." Non-engineering skills are included only when they support common builder workflows such as writing, planning, product thinking, or content.
 
+## Choose a workflow
+
+Start with the smallest step that produces the result you need. Names below use the repository spelling. Invoke manual entries with `$name` in Codex or `/name` in Claude Code and agy.
+
+| Situation | Entry and outcome |
+|---|---|
+| A small, understood change | Implement and verify directly. Use relevant engineering skills as needed. |
+| A failure with an unknown cause | Use `debugging-playbook` to narrow it down. A diagnosis request ends with evidence. |
+| Decisions still depend on each other | Use `elenchos` to resolve choices and identify blocked work. |
+| The discussion is ready to share | Invoke [to-spec](commands/to-spec.md) for a local spec or draft. Reuse the existing feature document when present. |
+| Work needs tracked stages or a restart | Explicitly start `feature-loop open`, then plan, approve build, and verify. Resume from the same document. |
+| You need acceptance evidence or a merge assessment | Choose [qa](commands/qa.md) for behavior, [code-review](commands/code-review.md) for a particular change. |
+| You want improvements beyond a diff | [architecture-review](commands/architecture-review.md) surveys real change costs and ranks options. |
+| A session exposed recurring friction | Invoke `reflect` for proposals. Invoke `correct` separately to enforce a recurring rule. |
+| Another session needs the work | Use `handoff` when the existing spec or progress record needs extra context. |
+
 ## Quick Setup
 
 ```bash
@@ -56,7 +72,7 @@ Install targets, as defined in `setup.sh`:
 
 | Provider | Global skills | Global commands | Project skills | Project commands |
 |---|---|---|---|---|
-| codex | `~/.agents/skills/` | `~/.codex/prompts/` | `.agents/skills/` | `.codex/prompts/` |
+| codex | `~/.agents/skills/` | `~/.agents/skills/` and `~/.codex/prompts/` | `.agents/skills/` | `.agents/skills/` and `.codex/prompts/` |
 | claude | `~/.claude/skills/` | `~/.claude/commands/` | `.claude/skills/` | `.claude/commands/` |
 | agy | `~/.gemini/config/skills/` | `~/.gemini/config/skills/` (`SKILL.md`) | `.agents/skills/` | `.agents/skills/` (`SKILL.md`) |
 
@@ -74,7 +90,13 @@ compatibility: codex        # or a list: [codex, claude]
 
 A skill **with** this field installs only for the listed providers; a skill **without** it installs for every provider (the default). `setup.sh` reads the field and skips incompatible skills, so e.g. `./setup.sh claude install all --global` will not install skills declared `compatibility: codex`.
 
-Google Antigravity (`agy`) unifies slash commands with Agent Skills (`SKILL.md`). Because this repository stores provider-neutral commands as single-file Markdown, `setup.sh agy ...` packages each command into `<name>/SKILL.md` with `name` and `disable-model-invocation: true` so it can be invoked explicitly via `/<name>` without autonomous model triggering. Globally, both skills and packaged commands install to `~/.gemini/config/skills/`; per project, they install to `.agents/skills/` (shared with Codex).
+### Invocation and upgrades
+
+Scope determines where an item is installed. Invocation determines who can start it. All commands and the multi-file packages `correct` and `reflect` require explicit invocation. Other skills can be selected by task. In particular, `feature-loop` only applies to a requested stage or resuming a tracked feature. A generic feature request starts no workflow.
+
+- Edit commands once in `commands/`. Claude receives that file with [manual invocation](https://code.claude.com/docs/en/skills) set in frontmatter. Codex and agy receive a package with the same body, `disable-model-invocation: true` and [Codex policy](https://developers.openai.com/codex/skills/) in `agents/openai.yaml`. Codex also retains the prompt file for compatibility.
+- Codex and agy share project packages. Removing a shared package affects both. Review `--dry-run` and preserve local edits before reinstalling. If a personal skill occupies the destination, resolve the name conflict first.
+- If Codex lists different copies of a skill, compare the paths and versions. Disable only the superseded absolute `SKILL.md` path in `[[skills.config]]` with `enabled = false`. A name-wide rule can disable the desired copy too. Check discovery in a fresh session.
 
 ### Global Skills
 
@@ -84,13 +106,13 @@ Google Antigravity (`agy`) unifies slash commands with Agent Skills (`SKILL.md`)
 | `benchmark-checklist` | Vet a measured number (limiter, tuning, errors, repeat runs, relevance) before you report it |
 | `blast-radius` | Find what a change breaks outside its diff and prove the one fact that makes it safe |
 | `concurrency-review` | Shared-state race, locking, idempotency, and cache-invalidation review |
-| `correct` | Explicit `/correct` only: turn repeated agent mistakes into architecture, type, lint, or test enforcement |
+| `correct` | Explicitly turn repeated agent mistakes into architecture, type, lint, or test enforcement |
 | `debugging-playbook` | Methodical environment/data/logic debugging workflow |
 | `elenchos` | Stress-test plans through questioning, with optional repository evidence, terminology, and ADR guidance |
 | `handoff` | Compact current work into a durable handoff for another session or agent |
-| `maintainable-code-review` | Maintainability, module depth, abstraction, design pattern fit, and readability review guidance |
+| `maintainable-code-review` | Compare interfaces before implementation and review maintainability, abstraction and pattern fit |
 | `module-boundaries` | Folder/module organization, persistence/application/domain responsibility placement, and DDD fit/modeling |
-| `reflect` | Explicit `reflect` only: mine the session transcript for skill edits, applied after approval |
+| `reflect` | Propose improvements to project guidance, skills, tooling or verification from session evidence |
 | `testing-strategy` | Test design/review, mock/fake/real collaborator decisions, plus conditional test-first implementation |
 | `why` | Find why code has its shape from the historical record, with confidence tiers |
 | `zoom-out` | Higher-level module map before editing unfamiliar code |
@@ -109,16 +131,18 @@ Google Antigravity (`agy`) unifies slash commands with Agent Skills (`SKILL.md`)
 
 | Command | Description |
 |---|---|
-| `bro` | Restate the last message in plain human language, with no jargon |
+| `architecture-review` | Rank architectural improvements across a codebase or module using concrete evidence |
+| `bro` | Explain the previous message in plain language with missing context |
 | `code-review` | Code review workflow |
 | `in-your-own-words` | Restate the user's goals and problem in your own words |
 | `qa` | Scoped acceptance tests and browser Back / Forward / Reload state verification |
 | `skill-authoring` | Review an existing skill/command draft or distill source material into a reusable skill/command |
+| `to-spec` | Turn settled discussion into an independent local spec or draft, preserving open questions |
 | `update-codemaps` | Code map update workflow |
 
 Install the QA command with `./setup.sh <provider> install commands --global qa` (replace `<provider>` with a provider from the table above). Its source is [commands/qa.md](commands/qa.md); installation follows the same provider-specific paths and format conversion as other commands.
 
-`qa` and `code-review` remain commands: explicit entry points for scoped acceptance verification and change review. `testing-strategy` remains a skill: reusable guidance on test levels, dependency boundaries, and fixtures for both workflows. QA produces acceptance evidence; code review assesses the change and its evidence. Reuse verifiable results for the same code state, environment, and scope instead of rerunning checks solely because the entry point changed.
+Standalone QA may add tests. Review inspects the selected change. Both can reuse evidence for matching code, environment and scope. Inside `feature-loop`, build runs local checks and walks new UI paths interactively. The main agent independently runs required checks during each new verify round, leaves product and test code unchanged during verification, and observes the two-round limit per plan cycle.
 
 ### Coding Agent Flow (not installed)
 
@@ -129,23 +153,9 @@ Skills that will make up a future coding-agent workflow. Kept in `coding-agent-f
 | `requirement-breakdown` | Turn requirements into user goals, Gherkin scenarios, and a tracker-agnostic `cards.json` backlog |
 | `requirement-to-jira` | Create, update, or reconcile Jira cards from a `cards.json` via Jira MCP (depends on `requirement-breakdown`) |
 
-## Skill Taxonomy
+New cards list direct prerequisite IDs in `blocked_by`. Check the graph with `python3 coding-agent-flow/requirement-breakdown/scripts/check_dependencies.py cards.json` (Python 3.9+). For historical files, `--allow-legacy` reports missing fields as unknown. Tracker writes, including native links, require scoped authorization. Run `python3 tests/card-dependencies.py` for the graph tests.
 
-| Area | Skills / Commands |
-|---|---|
-| Alignment | `elenchos`, `in-your-own-words` |
-| Context | `zoom-out`, `update-codemaps`, `why`, `blast-radius` |
-| Delivery | `feature-loop`, `testing-strategy`, `debugging-playbook`, `concurrency-review` |
-| Testing | `testing-strategy`, `qa`, `benchmark-checklist` |
-| Architecture | `maintainable-code-review`, `module-boundaries`, `api-design` |
-| Frontend | `frontend-patterns`, `js-ts-coding-standards`, `animate` |
-| Review | `code-review` |
-| Skill authoring | `skill-authoring`, `reflect` |
-| Feedback loop | `correct` |
-| Communication | `bro` |
-| Handoff | `handoff` |
-
-### Skill boundaries
+## Skill boundaries
 
 One entrypoint can route related tasks to conditional references: `elenchos` covers both general interviews and repository-grounded questioning; `frontend-patterns` includes effect refactoring and render-safe API data handling; `module-boundaries` separates folder organization, responsibility placement, and DDD fit/modeling; `maintainable-code-review` includes design pattern fit; `js-ts-coding-standards` includes pure domain rule extraction. Each installed skill contains its own required references.
 
@@ -153,7 +163,7 @@ Keep distinct outcomes independently discoverable:
 
 - `testing-strategy` separates test design/review from test-first implementation. Asking which tests to write does not start TDD or authorize product edits; requested TDD and regression-guided known fixes use its test-first reference.
 - `zoom-out`, `why`, and `blast-radius` answer current structure, historical rationale, and change impact respectively.
-- `reflect` proposes skill improvements; `correct` implements enforcement for repeated mistakes. Both retain their explicit invocation boundaries.
+- In unit tests mock third-party packages, even deterministic ones. Keep in-house deterministic shared libraries real by default. Exercise actual third-party semantics in integration checks.
 
 Essential constraints may appear in independently installable skills. Do not remove them by creating a dependency on another skill's files or automatically loading a neighboring skill.
 

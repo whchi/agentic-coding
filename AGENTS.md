@@ -22,7 +22,9 @@ For non-trivial work, state the acceptance criteria and how to verify them befor
 
 Choose checks that exercise observable behavior and fail when the affected contract breaks; avoid assertions that merely mirror implementation. For documentation edits, check content, references, and the diff. When UI navigation or state persistence changes, verify what should persist or reset across browser history and reloads.
 
-Mock or stub unmanaged dependencies when isolation is needed. In integration tests, prefer real, isolated instances of managed dependencies. Keep internal collaborators and deterministic libraries real unless a specific test constraint calls for a double.
+In unit tests, mock third-party packages used by the code under test, even when their output is deterministic. Keep internal collaborators and our own deterministic shared libraries real unless a specific test constraint calls for a double. Package ownership determines which rule applies, regardless of how the package is installed.
+
+In integration tests, prefer real, isolated instances of managed dependencies. Mock or stub unmanaged services when isolation is needed. Verify behavior that depends on a third-party implementation with an appropriate integration check.
 
 Reuse evidence only when the code state, environment, and scope match. Rerun affected checks after changes or failures. Expand coverage only for an unresolved risk or a required integration check.
 

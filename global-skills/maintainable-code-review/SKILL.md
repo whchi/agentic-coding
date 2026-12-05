@@ -1,6 +1,6 @@
 ---
 name: maintainable-code-review
-description: Review maintainability or proposed design patterns when abstraction, indirection, or unclear function contracts make code difficult for its owning team to change.
+description: Compare module interfaces and abstractions before implementation, or review existing code and design patterns for clarity and cost of change.
 ---
 
 # Maintainable Code Review
@@ -9,7 +9,7 @@ Use this skill when evaluating whether code, abstractions, and contracts remain 
 
 ## Boundaries
 
-Delegate narrower ownership questions to their canonical skills:
+Use the relevant specialties below when available. Otherwise answer from local evidence.
 
 - `api-design` for HTTP endpoint contracts, status codes, response shapes, and request validation.
 - `module-boundaries` for folder/module organization, persistence vs domain placement, and DDD / Clean Architecture fit.
@@ -18,6 +18,10 @@ Delegate narrower ownership questions to their canonical skills:
 - `js-ts-coding-standards` for JavaScript/TypeScript language-level conventions.
 
 When evaluating a proposed GoF design pattern or comparing pattern alternatives against direct code, read [design-patterns.md](references/design-patterns.md).
+
+## Before implementation
+
+Take one representative caller and one likely change or failure. Compare the proposed interface with the simplest viable alternative, including keeping the current code. Show what the caller must know about ordering, state and errors, which details can change privately, and what behavior a test can observe through the interface. Recommend the smallest design that handles the demonstrated need and name the tradeoff. For design advice, stop at the recommendation. Use the review format below for existing code.
 
 ## Core Principle
 

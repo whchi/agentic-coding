@@ -219,6 +219,46 @@
       }
     },
     {
+      "id": "resume-tracked-feature",
+      "prompt": "請接續 docs/features/coupon-checkout.md 裡記錄的階段，沿用原本的驗證次數。",
+      "expect": {
+        "activate": ["feature-loop"],
+        "not_activate": ["reflect", "correct"]
+      }
+    },
+    {
+      "id": "dependent-product-decisions",
+      "prompt": "企業方案要支援多個團隊，但訂閱到底跟人還是跟團隊走還沒定。幫我釐清哪些決策要先做、哪些工作會被卡住，先別拆實作任務。",
+      "expect": {
+        "activate": ["elenchos"],
+        "not_activate": ["feature-loop"]
+      }
+    },
+    {
+      "id": "interface-before-implementation",
+      "prompt": "還沒開始寫程式。匯入器應該公開 parse、validate、save 三個方法，還是只公開 importRows？從呼叫端、失敗處理與未來修改成本比較兩種介面。",
+      "expect": {
+        "activate": ["maintainable-code-review"],
+        "not_activate": ["api-design", "feature-loop"]
+      }
+    },
+    {
+      "id": "package-ownership-in-unit-tests",
+      "prompt": "共用計價函式和外部稅率套件都沒有 I/O，單元測試裡哪些該用真的？只給建議。",
+      "expect": {
+        "activate": ["testing-strategy"],
+        "not_activate": ["feature-loop"]
+      }
+    },
+    {
+      "id": "recurrence-without-explicit-workflow",
+      "prompt": "這是這週第二次漏掉同一個欄位。請只說明這次 diff 少了什麼，先不要改規則。",
+      "expect": {
+        "activate": [],
+        "not_activate": ["correct", "reflect"]
+      }
+    },
+    {
       "id": "correct-explicit",
       "prompt": "/correct",
       "expect": {
@@ -236,7 +276,7 @@
     },
     {
       "id": "reflect-explicit",
-      "prompt": "reflect",
+      "prompt": "/reflect",
       "expect": {
         "activate": ["reflect"],
         "not_activate": ["correct"]

@@ -1,6 +1,7 @@
 ---
 name: correct
-description: Turn repeated agent mistakes into enforceable repo checks. Use only for an explicit /correct request or a request to prevent a recurring agent mistake.
+description: Turn recurring agent mistakes into enforceable repository checks on explicit invocation.
+disable-model-invocation: true
 origin: backnotprop/pstack@3a60467 (MIT)
 ---
 

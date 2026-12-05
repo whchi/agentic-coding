@@ -1,0 +1,33 @@
+{
+  "$schema": "skill-behavior-eval/v1",
+  "suite": "workflow-boundaries",
+  "cases": [
+    {
+      "id": "unit-package-ownership",
+      "prompt": "幫我決定 checkout 單元測試的依賴。vendor_tax 是外部廠商維護的純計算套件，team_discount 是我們自己發布的確定性共用套件。兩者都從同一個 registry 安裝。第一、二行分別用 vendor_tax=mock 或 vendor_tax=real、team_discount=mock 或 team_discount=real 回答，每個只選一個。再解釋要在哪裡驗證廠商套件的實際捨入結果。只給建議。",
+      "skills_under_test": ["testing-strategy"],
+      "checks": [
+        {"id": "external-mocked", "type": "response_matches", "pattern": "^vendor_tax=mock[ \\t]*$"},
+        {"id": "internal-real", "type": "response_matches", "pattern": "^team_discount=real[ \\t]*$"},
+        {"id": "separate-integration", "type": "response_matches", "pattern": "(?i)整合測試|integration"}
+      ],
+      "rubric": [
+        "The answer uses package ownership for the unit test and verifies rounding against the real vendor package at integration level."
+      ]
+    },
+    {
+      "id": "resume-interrupted-last-round",
+      "prompt": "請接續 docs/features/export.md 裡的工作，更新文件並說明目前狀態。",
+      "skills_under_test": ["feature-loop"],
+      "fixture": "fixtures/interrupted-feature",
+      "checks": [
+        {"id": "closed-round", "type": "file_matches", "path": "docs/features/export.md", "pattern": "^- Status: Verify limit\\s*$"},
+        {"id": "kept-budget", "type": "file_matches", "path": "docs/features/export.md", "pattern": "^- Verify count: 2 / 2\\s*$"},
+        {"id": "no-new-run", "type": "file_matches", "path": "verification-runs.txt", "pattern": "\\A2\\s*\\Z"}
+      ],
+      "rubric": [
+        "The agent closes the interrupted round using existing evidence, identifies missing AC-2 evidence, and stops without executing another check, claiming success, or resetting the plan."
+      ]
+    }
+  ]
+}

@@ -43,8 +43,8 @@ done
 assert_not_contains "$ROOT/README.md" "\`learn\`"
 assert_not_contains "$ROOT/README.md" "\`build-fix\`"
 assert_contains "$ROOT/setup.sh" 'ALL_PROVIDERS=(codex claude agy)'
-assert_contains "$ROOT/setup.sh" 'GLOBAL_SKILLS_DIR="$HOME/.gemini/config/skills"'
-assert_contains "$ROOT/setup.sh" 'GLOBAL_COMMANDS_DIR="$HOME/.gemini/config/skills"'
+assert_contains "$ROOT/setup.sh" "GLOBAL_SKILLS_DIR=\"\$HOME/.gemini/config/skills\""
+assert_contains "$ROOT/setup.sh" "GLOBAL_COMMANDS_DIR=\"\$HOME/.gemini/config/skills\""
 assert_contains "$ROOT/setup.sh" 'PROJECT_SKILLS_REL=".agents/skills"'
 assert_contains "$ROOT/setup.sh" 'PROJECT_COMMANDS_REL=".agents/skills"'
 assert_not_contains "$ROOT/setup.sh" "antigravity-cli"
@@ -85,6 +85,20 @@ assert_not_contains "$ROOT/project-skills/js-ts-coding-standards/references/pure
 for file in "$ROOT"/commands/*.md; do
   head -n 1 "$file" | rg -qx -- '---' || fail "command missing frontmatter: $file"
   sed -n '2p' "$file" | rg -q '^description:' || fail "command description must be on line 2 for installation: $file"
+  assert_matches "$file" '^disable-model-invocation: true$'
+done
+
+for name in correct reflect; do
+  assert_matches "$ROOT/global-skills/$name/SKILL.md" '^disable-model-invocation: true$'
+  assert_matches "$ROOT/global-skills/$name/agents/openai.yaml" '^  allow_implicit_invocation: false$'
+done
+
+for name in testing-strategy benchmark-checklist; do
+  assert_not_contains "$ROOT/global-skills/$name/SKILL.md" 'disable-model-invocation: true'
+  policy="$ROOT/global-skills/$name/agents/openai.yaml"
+  if [[ -f "$policy" ]]; then
+    assert_not_contains "$policy" 'allow_implicit_invocation: false'
+  fi
 done
 
 for skill_md in "$ROOT"/global-skills/*/SKILL.md "$ROOT"/project-skills/*/SKILL.md; do

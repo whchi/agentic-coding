@@ -1,5 +1,6 @@
 ---
 description: "Build and run acceptance checks for a specified change, including real-browser and history-state verification when UI behavior changes."
+disable-model-invocation: true
 ---
 
 # /qa
@@ -12,9 +13,9 @@ This command authorizes adding or adjusting tests and executing verification. If
 
 - Follow the project's existing frameworks and testing conventions. When choosing test levels, mock / fake / real dependencies, or fixtures, use the available `testing-strategy` skill; do not install it merely because it is unavailable.
 - Cover the current requirements, significant error paths, and affected regression scenarios. Include cases involving permissions, invalid IDs, URL manipulation, and similar concerns only when the corresponding behavior is affected.
-- Mock all third-party dependencies in Unit Tests; this rule does not restrict UI acceptance verification to mock screens.
+- In unit tests, mock third-party packages used by the code under test, even deterministic ones. Keep the team's own deterministic shared libraries real unless a specific constraint requires a double. Classify by ownership, including for internally published packages. Use integration checks when behavior depends on the actual package. UI acceptance still requires the real browser.
 - Reuse verifiable results for the same code state, environment, and scope. Run additional checks only when changes, failures, insufficient evidence, or new risks warrant them.
-- QA does not automatically initiate a full code review. Within `feature-loop verify`, follow that workflow's management of rounds, state, and fixes.
+- QA does not automatically initiate a full code review. Standalone QA can reuse matching evidence from a completed feature verification. Within `feature-loop verify`, the main agent independently runs the planned checks in each new round. Its read-only rule for product and test code, interruption handling and round limits take precedence over standalone QA permissions and retries. Return needed edits to build.
 - Establish how to launch, operate, and verify the target project by inspecting its README, scripts, test configuration, and existing tests; use commands and tools that actually exist. After launch, confirm that the environment is operational, exercise the affected feature entry points, preserve evidence, and clean up resources created during this run. If operating instructions are missing, report the specific gap. Do not assume that a dedicated verification skill, feature map, or control command exists; QA itself does not authorize rewriting the harness.
 
 ## Cases and Execution Records

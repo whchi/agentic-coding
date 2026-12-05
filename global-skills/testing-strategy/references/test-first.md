@@ -4,6 +4,8 @@ Use this mode for explicitly requested test-first work or an authorized bug fix 
 
 ## Workflow
 
+For several behaviors, start with the smallest useful path through the public interface. Complete one failing check, implementation and passing check before choosing the next behavior. Let the result inform the next case. Keep the checks that already pass green while refactoring.
+
 1. Identify intended behavior, the affected path, and the smallest observable reproduction.
 2. Choose the nearest existing unit, component, or integration test. Reuse an existing failing test when it captures the requirement.
 3. Add the smallest regression test, then run it before changing production code. Confirm it fails for the intended reason, not broken setup. If it passes unexpectedly, correct the reproduction or establish that the behavior already works.

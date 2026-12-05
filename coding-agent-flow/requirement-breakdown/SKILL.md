@@ -37,6 +37,10 @@ Review 要覆蓋範圍內每條 Scenario，可合併報告無發現項目。修�
 
 ## 卡片與估點
 
+每張卡交付一段可驗收的行為，附來源、必要決策和直接前置卡。接手者應能只看卡片和引用資料開始工作。未決問題記在「來源落差」。
+
+新卡以 `blocked_by` 列出同一清單內真正阻擋執行的卡片 ID，無依賴用空陣列。交付前以 Python 3.9 以上執行 `python3 scripts/check_dependencies.py <cards.json>`（[腳本](scripts/check_dependencies.py) 路徑相對於本 skill）。修正無效依賴，再核對文件與清單。
+
 - Goal 預設只作追溯代號，不開 Epic；Feature 對應一張卡；Scenario 對應 AC 與 Gherkin，不另開卡。跨 Goal 不合卡。
 - Feature Summary 用「身為<角色>，我要能夠<能力>，以完成<目的>」。Task 用直接任務句，只有需要時才拆子項；母卡點數維持 umbrella，子項不重複計點。
 - 階段與優先序照來源；來源沒標就留白。

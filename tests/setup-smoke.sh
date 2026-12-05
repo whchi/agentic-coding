@@ -172,7 +172,7 @@ assert_file "$TARGET/.agents/skills/frontend-patterns/SKILL.md"
 
 # Retired pruning during bulk reinstall: removes retired repo items, preserves unrelated ones.
 mkdir -p \
-  "$ALL_HOME/.agents/skills/bro" \
+  "$ALL_HOME/.agents/skills/grilling" \
   "$ALL_HOME/.agents/skills/custom-third-party" \
   "$ALL_HOME/.claude/skills/verification-harness" \
   "$ALL_HOME/.claude/skills/custom-third-party" \
@@ -200,16 +200,18 @@ HOME="$ALL_HOME" "$ROOT/setup.sh" codex reinstall skills --project frontend-patt
 
 # Dry-run bulk reinstall previews removal without deleting.
 output="$(HOME="$ALL_HOME" "$ROOT/setup.sh" all reinstall all --global --dry-run)"
-assert_contains "$output" "dry-run remove retired $ALL_HOME/.agents/skills/bro"
+assert_contains "$output" "dry-run remove retired $ALL_HOME/.agents/skills/grilling"
 assert_contains "$output" "dry-run remove retired $ALL_HOME/.gemini/config/skills/debug-triage"
-[[ -d "$ALL_HOME/.agents/skills/bro" ]] || fail "dry-run should not remove retired skill"
+[[ -d "$ALL_HOME/.agents/skills/grilling" ]] || fail "dry-run should not remove retired skill"
 [[ -d "$ALL_HOME/.gemini/config/skills/debug-triage" ]] || fail "dry-run should not remove retired agy command"
 
 # Actual bulk reinstall removes retired items and keeps custom third-party ones.
 HOME="$ALL_HOME" "$ROOT/setup.sh" all reinstall all --global >/dev/null
 HOME="$ALL_HOME" "$ROOT/setup.sh" all reinstall all --project --target "$ALL_TARGET" >/dev/null
 
-assert_not_exists "$ALL_HOME/.agents/skills/bro"
+assert_not_exists "$ALL_HOME/.agents/skills/grilling"
+assert_file "$ALL_HOME/.agents/skills/bro/SKILL.md"
+assert_file "$ALL_HOME/.agents/skills/bro/agents/openai.yaml"
 assert_not_exists "$ALL_HOME/.claude/skills/verification-harness"
 assert_not_exists "$ALL_HOME/.gemini/config/skills/verification-harness"
 assert_file "$ALL_HOME/.codex/prompts/bro.md"

@@ -18,6 +18,7 @@ description: 以 cards.json 在 Jira 建卡、更新或核對並回填卡號；�
 先做唯讀查詢與清單核對，再處理對外寫入：
 
 - 確認 Jira MCP 可用；若不可用，說明缺少的能力，不自行換成 REST、CSV 或瀏覽器寫入。
+- 寫入前以 Python 3.9 以上執行 [依賴檢查](../requirement-breakdown/scripts/check_dependencies.py)，傳入 `cards.json` 路徑。在清單列出直接前置卡。舊格式才加 `--allow-legacy`，列出缺欄位的卡並保留原有描述中的依賴與 Jira 連結。
 - 用 MCP 核對站台、專案、issue type、assignee、點數欄位與工作流程，填入 `meta.target`；不得借用其他專案的 ID。
 - `meta.target.system` 必須是 `"jira"`；估點單位必須與欄位一致，不自行換算。
 - 查詢既有卡並比對 summary；唯一且確認對應的卡回填 key，不重建；模糊或多筆對應先釐清。
@@ -31,6 +32,10 @@ description: 以 cards.json 在 Jira 建卡、更新或核對並回填卡號；�
 2. 每次成功建立後立即回填 key，再建下一張；母卡與子項都如此。子項指定 parent、不另計點。
 3. 依 `meta.target.status` 核對狀態，需要時透過 transition 修正；不自行指定 sprint。
 4. 參數被明確拒絕時依工具的 `repairHint` 修正重試一次；仍失敗就保留進度並報告。若回應不確定是否已建立，先查 Jira，不能盲目重送 create。
+
+## 前置卡
+
+依描述模板保留前置卡資訊。只有使用者要求並授權建立對應連結時才寫入 Jira 關係。等雙方都有 key，透過 MCP 查站台支援的關係和既有連結。若 B 的 `blocked_by` 含 A，方向為 A 阻擋 B。只補缺少的連結，讀回比對方向。工具不支援、方向不明或 key 缺失時列出未完成項目。移除或改向既有連結須另依授權規則處理，空陣列不授權刪除。
 
 ## 更新已有卡
 

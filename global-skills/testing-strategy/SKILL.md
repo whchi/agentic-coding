@@ -1,7 +1,6 @@
 ---
 name: testing-strategy
 description: Choose or review test levels, dependencies, and fixtures; use test-first implementation when explicitly requested or an authorized bug fix has an obvious, cheap local test path.
-disable-model-invocation: true
 ---
 
 # Testing Strategy
@@ -14,7 +13,7 @@ Use the project's existing tests and tools. A request for test advice does not a
 
 Prefer the smallest useful check. Do not build a broad harness, brittle mocks, or unrelated fixtures merely to follow TDD; use the closest practical verification and explain the limitation. Documentation and configuration changes may need content or runtime checks instead of new tests.
 
-Assert intended behavior, not implementation details. Do not weaken assertions to fit a bug. Mock third-party services in unit tests, keep the behavior under test real, and respect existing frameworks and coverage policy.
+Assert intended behavior. Do not weaken assertions to fit a bug. In unit tests mock third-party packages, including deterministic ones. Keep in-house deterministic shared code real unless a specific constraint requires isolation. Verify actual third-party behavior in integration tests.
 
 Run affected checks within repository scope. In development worktrees, select changed feature/e2e cases; full suites wait until integration after serial merges.
 

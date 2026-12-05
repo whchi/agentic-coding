@@ -12,7 +12,7 @@
 
 ## Background and scope
 
-Requirements, expected behavior, non-goals.
+Source or spec link, expected behavior, non-goals.
 
 ## Acceptance criteria
 
@@ -24,7 +24,7 @@ Only the affected data model, API contracts, UI states, or interactions.
 
 ## Tasks
 
-- [ ] T-1: Change scope, dependent tasks, matching ACs, verification method.
+- [ ] T-1: Observable outcome (AC-1). Entry points and relevant decisions. Blocked by prerequisite IDs or none. Check and expected result.
 
 Throughput checkpoint (only for parallel work; omit otherwise):
 

@@ -35,6 +35,7 @@
   "cards": [
     {
       "id": "F01.1",                        // 追溯代號，對應 breakdown.md 的章節
+      "blocked_by": [],                      // 直接前置卡的 id，例如下一張卡可能填 ["F01.1"]
       "goal": "G01",
       "title": "Direct OIDC Login",         // 來源的 Feature 名稱
       "summary": "[sso] 身為…，我要能夠…，以完成…。",   // 原字送進 tracker，含前綴
@@ -58,6 +59,12 @@
 - `points` 的單位由 `meta.estimate` 定義。沒有 `meta.estimate` 的 `cards.json` 不算完成。
 - 「來源落差」不進 JSON，只留在 `breakdown.md`——它們是要回頭問人的問題，不是卡。
 
+## 依賴關係
+
+若 B 必須等 A 完成才能動工，在 B 填 `"blocked_by": ["A"]`。只列直接依賴，可跨 Goal。優先序、同屬母卡、偏好的施工順序都不足以建立依賴。外部條件與未決事項寫在對應卡片說明。
+
+新清單每張卡都要有此欄位。舊清單缺欄位表示未記錄，仍可核對與建卡，保留既有關係。要依此安排執行順序時，先確認缺漏與實際完成狀態。用 [依賴檢查](../scripts/check_dependencies.py) 檢查重複、缺失的目標、自我依賴與循環。腳本只檢查結構，需另外核對依賴的業務理由。
+
 ## 卡片描述的組裝模板（固定，不要即興改）
 
 每張卡的描述由 JSON 欄位照這個順序組出來：
@@ -79,6 +86,10 @@
 <goal.code> <goal.title>
 
 來源：<meta.source join「、」> / <goal.source_ref>
+
+## 前置卡
+
+<有直接依賴時才加入這一節，列出穩定的 card.id 和對應標題>
 ````
 
 子項的描述留空，內容由母卡帶。
@@ -90,6 +101,7 @@
 - `meta.totals` 與 `breakdown.md` 開頭宣告的數字一致；`cards` 長度 = `totals.cards`；`points` 總和 = `totals.points`
 - 每個 `card.id`、`card.summary` 都唯一；`summary` 都是「<前綴> 身為…，我要能夠…，以完成…。」（沒有「已完成」這種錯字）
 - 每張卡的 `goal` 都在 `goals` 裡；每個 goal 至少有一張卡
+- 每張卡的直接前置 ID 與 `breakdown.md` 相同，且有足夠資訊供接手者獨立驗收
 - `acceptance_criteria` 條數 = `scenario_count`；`gherkin` 非空
 - `points` 都是正數，沒有為了壓上限而改小的數字
 - `meta.estimate` 三個欄位都有值
@@ -153,6 +165,8 @@
 **Summary**｜<前綴> 身為<角色>，我要能夠<能力>，以完成<目的>。
 
 **Points**｜8
+
+**前置卡**｜無，或列出直接前置 ID 與原因
 
 **Acceptance Criteria**
 

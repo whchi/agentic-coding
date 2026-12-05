@@ -14,11 +14,12 @@ Choose by the contract, not layer names alone. An API-through-persistence check 
 
 Choose collaborators from the behavior under test, test level, and dependency boundary:
 
-- **Real:** use the actual collaborator when it is deterministic, practical, and part of the behavior being verified.
+- **Real:** keep deterministic internal collaborators real when practical. Use the actual implementation at integration boundaries whose semantics matter.
 - **Fake:** use a lightweight working implementation when behavior and state matter, but real infrastructure is impractical.
 - **Mock:** use a controlled boundary when the external interaction or response is the contract.
 
-- Mock third-party services in unit tests without extending that restriction to integration or real-browser acceptance tests; do not mock away the requirement.
+- In unit tests, mock third-party packages used by the product, including pure libraries and service SDKs. Control external service responses. Keep in-house deterministic shared code real by default, even when distributed through a package registry. Identify ownership from the repository or package metadata.
+- For example, when testing checkout, use the team's real shared discount calculator and mock the external tax package. If the contract depends on the tax package's rounding, also exercise the real package in an integration test. Browser acceptance still requires the actual UI.
 - Use the established test database when its semantics fit. Dialect, transaction, lock, index, JSON, timezone, or migration behavior may require the production database engine in an isolated test environment.
 - Build deterministic fixtures from actual schemas. Include the relationships, ownership, boundaries, and failure states needed for this behavior, not a universal catalogue of every status and optional field.
 - In DDD code, keep aggregate behavior real for invariant tests; fake repository interfaces for orchestration and exercise repository implementations against the relevant persistence layer.
