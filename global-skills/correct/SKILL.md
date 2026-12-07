@@ -2,7 +2,6 @@
 name: correct
 description: Turn recurring agent mistakes into enforceable repository checks on explicit invocation.
 disable-model-invocation: true
-origin: backnotprop/pstack@3a60467 (MIT)
 ---
 
 # Correct

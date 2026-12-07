@@ -1,7 +1,6 @@
 ---
 name: animate
 description: Build or tune a specific web UI animation, including timing, easing, interruption, and reduced-motion behavior; not a codebase motion audit.
-origin: emilkowalski/skills (MIT)
 ---
 
 # Building Animations

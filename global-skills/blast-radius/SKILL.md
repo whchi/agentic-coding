@@ -1,7 +1,6 @@
 ---
 name: blast-radius
 description: Assess what a proposed change can break outside its diff when downstream compatibility or hidden effects need investigation.
-origin: backnotprop/pstack@3a60467 (MIT)
 ---
 
 # Blast Radius

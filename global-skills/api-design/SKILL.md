@@ -1,7 +1,6 @@
 ---
 name: api-design
 description: Design or review REST endpoint contracts when adding an endpoint or changing its request, response, authorization, or compatibility behavior.
-origin: ECC
 ---
 
 # API Design Patterns

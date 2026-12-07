@@ -1,7 +1,6 @@
 ---
 name: reflect
 description: Review a session and propose changes to project guidance, skills, tools or verification on explicit invocation.
-origin: backnotprop/pstack@3a60467 (MIT)
 disable-model-invocation: true
 ---
 

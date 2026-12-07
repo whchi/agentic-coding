@@ -1,7 +1,6 @@
 ---
 name: frontend-patterns
 description: Choose React component, state, form, accessibility, and render-safe API data-handling patterns when designing interactive UI, or refactor effects that duplicate state or misplace event and lifecycle work.
-origin: ECC
 ---
 
 # Frontend Development Patterns

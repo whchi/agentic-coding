@@ -1,7 +1,6 @@
 ---
 name: js-ts-coding-standards
 description: Review or standardize JavaScript and TypeScript naming, type boundaries, mutation, async error handling, or deterministic pure domain rules when code conventions or side-effect isolation are the task.
-origin: ECC
 ---
 
 # JavaScript and TypeScript Coding Standards
