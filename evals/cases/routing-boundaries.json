@@ -4,7 +4,7 @@
   "cases": [
     {
       "id": "feature-loop-plan-stage",
-      "prompt": "feature-loop plan coupon-checkout：幫這個已開好的 feature 做規劃，先不要寫程式。",
+      "prompt": "/feature-loop plan coupon-checkout：幫這個已開好的 feature 做規劃，先不要寫程式。",
       "expect": {
         "activate": ["feature-loop"],
         "not_activate": []
@@ -220,10 +220,18 @@
     },
     {
       "id": "resume-tracked-feature",
-      "prompt": "請接續 docs/features/coupon-checkout.md 裡記錄的階段，沿用原本的驗證次數。",
+      "prompt": "/feature-loop 請接續 docs/features/coupon-checkout.md 裡記錄的階段，沿用原本的驗證次數。",
       "expect": {
         "activate": ["feature-loop"],
         "not_activate": ["reflect", "correct"]
+      }
+    },
+    {
+      "id": "resume-without-manual-invocation",
+      "prompt": "請接續 docs/features/coupon-checkout.md 裡記錄的階段，沿用原本的驗證次數。",
+      "expect": {
+        "activate": [],
+        "not_activate": ["feature-loop"]
       }
     },
     {

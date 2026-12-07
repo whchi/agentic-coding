@@ -14,7 +14,7 @@ Start with the smallest step that produces the result you need. Names below use 
 | A failure with an unknown cause | Use `debugging-playbook` to narrow it down. A diagnosis request ends with evidence. |
 | Decisions still depend on each other | Use `elenchos` to resolve choices and identify blocked work. |
 | The discussion is ready to share | Invoke [to-spec](commands/to-spec.md) for a local spec or draft. Reuse the existing feature document when present. |
-| Work needs tracked stages or a restart | Explicitly start `feature-loop open`, then plan, approve build, and verify. Resume from the same document. |
+| Work needs tracked stages or a restart | Use [feature-loop](project-skills/feature-loop/SKILL.md) to open a new feature or adopt a spec draft in place. Plan, approve build and verify. Resume from the same document. |
 | You need acceptance evidence or a merge assessment | Choose [qa](commands/qa.md) for behavior, [code-review](commands/code-review.md) for a particular change. |
 | You want improvements beyond a diff | [architecture-review](commands/architecture-review.md) surveys real change costs and ranks options. |
 | A session exposed recurring friction | Invoke `reflect` for proposals. Invoke `correct` separately to enforce a recurring rule. |
@@ -92,7 +92,7 @@ A skill **with** this field installs only for the listed providers; a skill **wi
 
 ### Invocation and upgrades
 
-Scope determines where an item is installed. Invocation determines who can start it. All commands and the multi-file packages `correct` and `reflect` require explicit invocation. Other skills can be selected by task. In particular, `feature-loop` only applies to a requested stage or resuming a tracked feature. A generic feature request starts no workflow.
+Scope determines where an item is installed. Invocation determines who can start it. All commands and the skills `correct`, `reflect` and `feature-loop` specify manual invocation for both Claude Code and Codex. Invoke `feature-loop` explicitly to start a stage or resume a tracked feature. A generic feature request starts no workflow.
 
 - Edit commands once in `commands/`. Claude receives that file with [manual invocation](https://code.claude.com/docs/en/skills) set in frontmatter. Codex and agy receive a package with the same body, `disable-model-invocation: true` and [Codex policy](https://developers.openai.com/codex/skills/) in `agents/openai.yaml`. Codex also retains the prompt file for compatibility.
 - Codex and agy share project packages. Removing a shared package affects both. Review `--dry-run` and preserve local edits before reinstalling. If a personal skill occupies the destination, resolve the name conflict first.

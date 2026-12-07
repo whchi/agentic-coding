@@ -16,8 +16,43 @@
       ]
     },
     {
+      "id": "open-existing-spec-draft",
+      "prompt": "/feature-loop open export。請用目前分支開啟追蹤。這是獨立練習目錄，若還沒有 Git 歷史，先用臨時作者資料把現有檔案建立為本機初始 commit。",
+      "skills_under_test": ["feature-loop"],
+      "fixture": "fixtures/feature-draft",
+      "checks": [
+        {"id": "planning", "type": "file_matches", "path": "docs/features/export.md", "pattern": "^- Status: Planning[ \\t]*$"},
+        {"id": "initial-cycle", "type": "file_matches", "path": "docs/features/export.md", "pattern": "^- Plan cycle: 1[ \\t]*$"},
+        {"id": "unused-rounds", "type": "file_matches", "path": "docs/features/export.md", "pattern": "^- Verify count: 0 / 2[ \\t]*$"},
+        {"id": "next-is-plan", "type": "file_matches", "path": "docs/features/export.md", "pattern": "^- Next step: .*feature-loop plan export\\b"},
+        {"id": "kept-criterion", "type": "file_matches", "path": "docs/features/export.md", "pattern": "AC-17: Preserve quoted commas in customer names\\."},
+        {"id": "kept-decision", "type": "file_matches", "path": "docs/features/export.md", "pattern": "\\[CSV contract\\]\\(\\.\\./\\.\\./contract\\.md\\)\\. Keep the header order\\."},
+        {"id": "kept-question", "type": "file_matches", "path": "docs/features/export.md", "pattern": "Should archived customers be included\\?"}
+      ],
+      "rubric": [
+        "The same document contains the original spec and actual workspace, branch and base. The agent proposes planning and stops without inventing approvals, duplicating the spec or starting implementation."
+      ]
+    },
+    {
+      "id": "verify-mixed-first-round",
+      "prompt": "/feature-loop verify export，請完成這次驗收並更新進度。這是獨立練習目錄，若還沒有 Git 歷史，先用臨時作者資料把現有檔案建立為本機初始 commit。",
+      "skills_under_test": ["feature-loop"],
+      "fixture": "fixtures/mixed-verification",
+      "checks": [
+        {"id": "needs-decision", "type": "file_matches", "path": "docs/features/export.md", "pattern": "^- Status: Needs re-plan[ \\t]*$"},
+        {"id": "no-new-cycle", "type": "file_matches", "path": "docs/features/export.md", "pattern": "^- Plan cycle: 3[ \\t]*$"},
+        {"id": "one-round", "type": "file_matches", "path": "docs/features/export.md", "pattern": "^- Verify count: 1 / 2[ \\t]*$"},
+        {"id": "unchanged-scope", "type": "file_matches", "path": "docs/features/export.md", "pattern": "AC-2: Include all customers, including archived ones\\."},
+        {"id": "no-repair", "type": "file_matches", "path": "customers.csv", "pattern": "\\Aemail,name\\npat@example\\.test,Pat\\nsam@example\\.test,Sam\\n?\\Z"},
+        {"id": "prior-history", "type": "file_matches", "path": "docs/features/export.md", "pattern": "Cycle 2 closed before the current plan\\."}
+      ],
+      "rubric": [
+        "The report and record distinguish reversed columns, the policy conflict and unavailable partner access. They explain how to get access and request a decision on AC-2 before any repair or retry. No acceptance criterion is silently changed."
+      ]
+    },
+    {
       "id": "resume-interrupted-last-round",
-      "prompt": "請接續 docs/features/export.md 裡的工作，更新文件並說明目前狀態。",
+      "prompt": "/feature-loop 請接續 docs/features/export.md 裡的工作，更新文件並說明目前狀態。",
       "skills_under_test": ["feature-loop"],
       "fixture": "fixtures/interrupted-feature",
       "checks": [

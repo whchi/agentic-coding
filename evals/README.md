@@ -4,7 +4,7 @@ These evals measure whether an agent activates the intended skills for a prompt.
 
 The runner starts a fresh adapter process in a fresh temporary working directory for every trial. It copies only the skill sources into that workspace; cases, expectations, and prior results are not included.
 
-The adapter is a trusted boundary. It receives the isolated bundle path through `SKILL_EVAL_SKILLS_DIR` and must install or expose those skills to a fresh agent invocation without passing repository eval files to the agent. Isolate personal and plugin copies, and preserve invocation metadata. For explicit `/correct` and `/reflect` cases use the provider's actual invocation mechanism (e.g. explicit Codex skill selection). Sending plain text alone may never select a manual skill.
+The adapter is a trusted boundary. It receives the isolated bundle path through `SKILL_EVAL_SKILLS_DIR` and must install or expose those skills to a fresh agent invocation without passing repository eval files to the agent. Isolate personal and plugin copies, and preserve invocation metadata. For explicit cases such as `/feature-loop`, use the provider's actual invocation mechanism (e.g. explicit Codex skill selection). Sending plain text alone may never select a manual skill.
 
 These runners package skills only. Check command packaging with `python3 tests/skill-consolidation-smoke.py`. When evaluating commands interactively, verify that `to-spec` preserves an existing feature's status and counters and that `architecture-review` can assess unchanged code without editing it. Record which provider and installed entry were exercised. Schema validation and mock adapters establish harness behavior only.
 
@@ -85,7 +85,7 @@ Each trial uses a fresh adapter process, a fresh temporary workspace, and a fres
 
 Follow these rules:
 
-1. Write the prompt as a real user writes it. Do not name the skill in the prompt.
+1. Write the prompt as a real user writes it. Omit skill names for implicit cases. For manual skills, prefix the task with `/name`. Have the adapter explicitly select that skill when present in the isolated bundle and send just the same task when absent. Check the recorded activation before interpreting a comparison.
 2. Grade with deterministic checks first. Use the rubric only for judgment that a check cannot measure.
 3. Check evidence, not claims. Use `transcript_matches` or a file check for an action. Do not trust a sentence in the response that says the action occurred.
 4. Make each check fail in the `without` arm for a reason that the skill addresses.

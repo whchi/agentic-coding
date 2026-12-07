@@ -1,24 +1,17 @@
 # Open stage
 
-This stage only opens or locates a feature.
+Identify the requirement or English kebab-case slug. Inspect Git status, existing worktrees and the contents of `docs/features/<slug>.md` before creating a branch or writing anything. Resolve an ambiguous target with the user.
 
-## Locate the feature
+## Classify the document
 
-1. Use the supplied requirement or slug when it identifies the target. If the target cannot be determined, ask which feature to create or resume and stop.
-2. Check Git status and existing worktrees to locate the feature workspace and `docs/features/<slug>.md` before treating the feature as new.
-3. If the document exists, read its progress, plan cycle, and verify count. Use the recorded workspace and branch, then go directly to **Report and stop**. Do not run the creation steps or reinitialize the document.
+- **Tracked feature.** Use the recorded workspace, branch and progress. Check the cycle and count against the handoffs and verification log. Report the next step from the [shared workflow](workflow.md) without changing progress or creating another branch.
+- **Incomplete or conflicting tracking history.** Signs include a prior cycle, verification log, build handoff or recorded workspace with missing or conflicting fields. Recover only what the evidence establishes. If uncertain, preserve the document, explain the gap and stop for clarification. Never initialize over prior work.
+- **Untracked spec draft or absent document.** Register the feature below. A spec from `to-spec` may already have decisions, task IDs and acceptance criteria. Those alone establish neither tracking history nor permission to build.
 
-## Create a new feature
+## Register the feature
 
-Run these steps only when no document exists for the target feature.
+1. Resolve the user's base ref or current HEAD and record the ref and SHA. Stop if Git or the base commit is unavailable. Reuse a branch only when the user explicitly selected it. Otherwise create `feature/<slug>`. Use a worktree when isolation is needed. Preserve unrelated work and check the destination for conflicting versions before writing.
+2. Use the [feature template](../assets/feature-template.md) for missing structure. For a new document, fill in known requirements or link the authoritative external spec. For a draft at the feature path, extend it in place in the selected workspace. Carry over any uncommitted draft content if changing workspaces. Preserve existing text, IDs, decisions, links and open questions. Add only missing sections and tracking fields. Never replace the draft with the template or duplicate requirements.
+3. Record the actual workspace and branch, the opening instruction and the initial state from the shared workflow. Check the resulting document against the original. Leave unresolved design decisions for plan.
 
-1. Use an English kebab-case slug. If Git is not initialized or no base commit can be resolved, report the missing prerequisite and stop.
-2. Reuse a branch only if the user explicitly selected it. Otherwise, create `feature/<slug>`. Base the branch on the user-specified ref, or the current HEAD if none; record the actual ref and SHA.
-3. Use the selected branch's workspace; create a worktree when isolation from other work is needed. Preserve unrelated changes.
-4. Copy the [feature template](../assets/feature-template.md) to `docs/features/<slug>.md`. Fill in known requirements and workspace info; set status to "Planning", plan cycle to `1`, and verify count to `0 / 2`. Leave design decisions for the plan stage.
-
-## Report and stop
-
-- For a new feature, propose `feature-loop plan <slug>`. For an existing feature, use the shared status table. If an earlier stage's output is missing, propose that stage as the next step and stop.
-- Report the feature document, actual branch/workspace, current status, and suggested next step, then ask the user whether to continue.
-- **This run ends here. Do not automatically start plan, build, or verify.** Only the user's next explicit instruction starts the next stage.
+Report the workspace, branch and suggested next step. End the open run here.

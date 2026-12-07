@@ -1,14 +1,12 @@
 ---
 name: feature-loop
-description: Run the staged open/plan/build/verify workflow when the user invokes feature-loop or resumes a feature document under docs/features/.
+description: Open, plan, build, verify or resume a tracked feature in docs/features/.
 disable-model-invocation: true
 ---
 
 # Feature Loop
 
-One feature moves through four stages: open → plan → build → verify. Each run handles the stage the user asked for and ends at a decision point.
-
-## Pick the stage
+Read the [shared workflow](references/workflow.md) for stage selection, approvals, verification limits and delegation. Follow the project's instructions. Load the instructions for each stage only when entering it.
 
 | Stage | Invocation | Instructions |
 | --- | --- | --- |
@@ -17,26 +15,4 @@ One feature moves through four stages: open → plan → build → verify. Each 
 | build | `feature-loop build <slug>` | [build.md](references/build.md) |
 | verify | `feature-loop verify <slug>` | [verify.md](references/verify.md) |
 
-1. Use the [shared workflow](references/workflow.md) for status transitions, verification budgets, and when a subagent is allowed. Existing project instructions remain in force; do not reread them when they are already in context.
-2. Take the stage from the user's explicit instruction: `feature-loop <stage>`. If the user says "continue" — including "continue per the Next step" — pick the stage from the document's **Status** via the shared status table. The `Next step` line is only a hint: it lags behind an interrupted chain; if it disagrees with Status, follow Status and say so in the report. "Continue" approves that stage and its permitted chain only.
-   - Status `Verifying`: run only the verify stage's interrupted-round rule ("Before verification", step 4), then stop.
-   - Report and ask instead when Status is `Verify limit` or `Done`, when "Open items" records a question the last run stopped on (a re-plan proposal, build's 3-attempt stop, or a missing external environment), or when nothing names a stage.
-3. Read only that stage's instruction file and follow it. Read another stage's file only when a permitted chain enters it.
-
-## Permitted chains
-
-Only two, and only while the current plan cycle has a verify round left:
-
-- build → verify in the same run.
-- verify round 1 fails on an implementation defect → build fixes it → verify round 2.
-
-Every other stage ends with its report. A design or requirement failure stops for the user's decision; a check blocked by a missing external environment stops with a setup hint (see the verify stage).
-
-## Done
-
-A run is done when the feature document is updated and the report states the stage result, document path, status, plan cycle, verify count, and suggested next step — then wait for the user.
-
-## Gotchas
-
-- Status never means the user approved the next stage; never edit status to skip work.
-- A chained run still reports every stage it passed through.
+At each handoff, record the result in the feature document. Report every stage and round, including failures, fixes, remaining work, document path, status, plan cycle, verify count and the next decision. If progress is blocked before a document exists, report the blocker directly.

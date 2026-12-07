@@ -1,61 +1,58 @@
 # Shared loop workflow
 
-This file is the source of truth for the order, handoffs, and verify-count rules of the four `feature-loop` stages.
+Keep one progress record at `docs/features/<slug>.md` alongside the code in the same workspace and version change. Check the actual workspace when resuming. The loop grants no permission to commit, push, merge, release or remove workspaces.
 
-## Execution order and user decisions
+## Choose a stage
 
-```text
-open    → report and stop
-plan    → report and stop          ← the user's approval gate for implementation
-build   → chain directly into verify (same run)
-verify  round 1 pass → status Done; report and stop
-        round 1 fail
-          ├─ missing external environment → status Ready to verify / Needs fix; stop with a setup hint
-          ├─ implementation defect → chain back into build, fix, then verify round 2
-          └─ design / requirement problem → status Needs re-plan; report and stop
-        round 2 pass → status Done; report and stop
-        round 2 fail → status Verify limit; report and stop
-```
+Follow the requested stage. Explicit [open](open.md) only locates or registers a feature, including an existing spec draft. Other stages require a registered feature. If registration is missing, suggest open and stop. If the workspace, document or counters conflict, reconcile from evidence and ask about unresolved differences before changing progress. Never assume a missing count is zero.
 
-**Build and verify run as one unit, and so does fixing an implementation defect.**
-A finished build is always verified in the same run, and a verification that fails on
-*implementation* goes straight back into build and uses the cycle's second verify round —
-there is no useful decision for the user between "the check found a defect" and "fix the defect";
-the answer is always "fix it". Stopping there just parks a known-broken build and asks a question
-whose answer was never in doubt.
+When resuming work, close any interrupted verification first. Otherwise, for “continue”, use **Status** below and report any stale **Next step**. Continue approves only the indicated stage and its permitted follow-up in this run. Wait if the target or choice of action is unclear, or a blocker in **Open items** still prevents that stage. Carry ordinary draft questions into planning.
 
-**The one failure that must still stop is a design or requirement problem** — the plan itself is
-wrong, so the fix is re-planning, which changes scope or acceptance criteria. That *is* the user's
-decision, and auto-fixing it digs the hole deeper. Judge by this: if the fix keeps the plan's scope
-and acceptance criteria intact, it is an implementation defect and the chain continues; if the fix
-requires changing them, stop and report.
+| Status | Next step on resume |
+| --- | --- |
+| Planning | Plan or finish the current plan. |
+| Ready to build | Build once the user approves implementing this plan. |
+| Building | Resume unfinished tasks with their recorded attempts. |
+| Ready to verify | Verify the current build if a round remains. |
+| Verifying | Close the interrupted round from its log and stop. |
+| Needs fix | Build the recorded fixes once any blockers are resolved. |
+| Needs re-plan | Ask for the scope or design decision. Plan again only with approval. |
+| Done | No next stage. |
+| Verify limit | Stop for the user's decision. Keep unresolved work unverified. |
 
-**A check blocked by a missing external environment also stops** — a database or service instance,
-credentials, a device, or an account that build cannot supply. Chaining into build would only spend
-round 2 on the same block, so stop and tell the user exactly what to provide and how to resume.
+Write the corresponding `feature-loop <stage> <slug>` in **Next step**, including any prerequisite, or record why the loop stops. Status alone grants no approval. If an earlier stage's output is missing, propose that stage and stop.
 
-The whole chain is bounded and cannot run away: at most 2 verify rounds per plan cycle, and build's
-own 3-attempt limit per task still applies. When the budget is spent, verify stops at
-"Verify limit" and waits.
+## When to continue in the same run
 
-The stops that remain are the ones where the user genuinely decides something — approving the plan
-before implementation, choosing whether to re-plan, providing a missing environment, and deciding
-what to do once the verify budget is exhausted.
+- **Open** and **plan** each report and stop. Starting implementation requires approval of the completed plan.
+- **Completed build** records its handoff, reports and proceeds directly to verify if a round remains. Otherwise report the exhausted budget and stop.
+- **Verify** follows the outcome table below. Only its automatic fix row can return to build without a new instruction. Approval covers bringing the implementation into line with the agreed plan.
+- Stop at every other decision. Do not start background work to bypass a stop.
 
-**No chain runs when the current plan cycle has no verify round left** (`Verify count` already
-`2 / 2`) — neither build → verify nor verify → build. In that case the run stops at
-"Ready to verify" or "Verify limit" and reports that the cycle's verification budget is exhausted;
-only explicit re-planning opens a new cycle.
+## Plan cycles and verification rounds
 
-Plan defines the scope and acceptance criteria. Build implements the plan and records its result. Verify checks that completed build against the plan's acceptance criteria.
+A newly registered feature starts in `Planning`, cycle 1, with `0 / 2` rounds used. Each cycle permits two rounds. Local build checks and per-task fix attempts are separate.
 
-- New features always start with the open stage creating the feature document and workspace record, then plan → build → verify in order. Later stages never open unregistered features or skip earlier outputs.
-- **One run ends at a decision point, not at a stage boundary.** Every run ends by reporting the results, unfinished items, and a suggested next step, then waiting for the user. Beyond the two chains above, never chain any other stage, create background work, or open side tasks to bypass a stop.
-- **A chained run still reports every stage.** Auto-continuing does not mean reporting only the final outcome: the build result, each verify round, and the fix applied between them all appear in the feature document and in the run's report. The user must be able to see what broke without asking.
-- When the user says "continue" after a report, it only approves the proposed next step, not all later stages. If multiple next steps were proposed and the user did not choose, confirm the goal first.
-- A feature opened by the open stage can be resumed directly with the matching stage; re-creating the feature each time is not needed. In a new conversation, read the feature document and actual workspace instead of relying on conversation memory or restarting the count.
-- You may propose returning to an earlier stage, but report first and let the user decide.
-- Feature documents stay in the same workspace as the code and go into the same version change. Running the loop does not authorize automatic commit, push, merge, release, or workspace deletion; follow the user's instructions and repo rules.
+Only an explicit user decision to revise scope, design or acceptance criteria starts a new cycle. At the start of that re-plan, record the reason, increment the cycle once and reset its count to `0 / 2`. Preserve earlier history by cycle. Require a new build handoff. Never re-plan solely to gain rounds. Initial planning, fixes, reopening, resuming and renaming preserve the count.
+
+On entry to verify, handle an existing `Verifying` status first, even at `2 / 2`. Close that interrupted round using only recorded evidence. Mark unfinished checks, apply the table as incomplete, and stop regardless of the result. Run no checks and do not increment again. Any further round needs user approval and remaining budget.
+
+For a fresh round, require a matching completed build and available budget. Before the first check, persist `Verifying`, increment the count, and log cycle, round, time, actual HEAD and the scope of uncommitted changes. The round covers this one snapshot and counts even if blocked or interrupted.
+
+## Close a verification round
+
+Record **all** findings and unresolved blockers, even when several apply. Select the **first matching row** for status and action. Report the result before continuing.
+
+| Condition, in priority order | Status | Action |
+| --- | --- | --- |
+| Completed round with passing evidence for every required check and acceptance criterion, no unresolved failure | Done | Stop. |
+| Round 2 failed, incomplete or interrupted | Verify limit | Stop. Report any decision or setup still needed. |
+| Resolving a finding requires changing scope, an approved design decision or acceptance criteria | Needs re-plan | Stop for the user's decision. Preserve defects for the revised plan. |
+| A required check lacks an external prerequisite that build cannot supply | Needs fix if implementation defects are confirmed, otherwise Ready to verify | Stop until the prerequisite is available. |
+| Confirmed implementation defects can be fixed within the plan | Needs fix | For an uninterrupted round, hand the defects directly to build. The completed fix proceeds to the remaining round. |
+| Evidence is otherwise incomplete or inconclusive | Ready to verify | Stop. Explain what must be resolved before another round. |
+
+For every external blocker include the [setup hint](verify.md#setup-hint), even when another row decides the status. Keep the next step consistent with that status.
 
 ## One loop, few subagents
 
@@ -68,40 +65,3 @@ Spawn additional subagents only when one of these applies, and name the reason i
 - **Independent review:** verify's diff review, when a read that isn't anchored on build's reasoning is worth the cost. Give the reviewer the diff, plan, and acceptance criteria, not build's conclusions.
 
 A subagent's result is a lossy summary. The main agent owns the feature document, status, counts, and the conversation with the user. It checks every returned conclusion against the code, the diff, or check output before recording it, and it runs verify's required checks itself. Subagents report any feature-document updates to the main agent rather than editing the document or changing status themselves.
-
-Rationale for limiting additional subagents: [When to fold subagents into your main agent loop](https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop). Keep additional subagents for context bloat, parallel fresh-context work, and independent review.
-
-## Verification budget and re-planning
-
-- A new feature starts at `Plan cycle: 1` with `Verify count: 0 / 2`. Each plan cycle allows at most two verification rounds.
-- When the user explicitly starts re-planning, the plan stage increments the plan cycle and resets its verify count to `0 / 2` before revising the plan. Record the decision and reason, and preserve previous task and verification history under its original cycle. Apply this transition once per re-plan decision.
-- Returning to plan counts as re-planning only when the user approves revising the plan's scope, design, or acceptance criteria — including after a round-1 design issue. Fix-only work stays in build and keeps the current cycle's count.
-- Re-planning must be motivated by a requirement or design change. Never propose re-planning as a way to obtain additional verification rounds.
-- Re-planning returns to plan → build → verify. A build handoff from an earlier plan cycle cannot replace build for the new plan.
-- Initial planning, resuming the current plan, switching conversations, reopening the feature, or renaming its slug does not reset the cycle or count.
-- Persist the cycle and count before each verification round starts. A started round counts even if it fails, gets blocked, or is interrupted. Verify never fixes or retries automatically.
-- Local build checks do not count as verify rounds, but cannot replace full verification or bypass the limit.
-- "Verify limit" stops the current plan cycle after round 2 fails or is incomplete. Wait for the user's next decision; explicit re-planning can start a new cycle as above. Do not declare unresolved work verified just because the user accepts its current state.
-
-## Status and next step
-
-Status describes output progress; **it never means the user has approved the next stage**.
-
-| Document status | Suggested next step | Precondition |
-| --- | --- | --- |
-| No document | feature-loop open | Open the feature first |
-| Planning | feature-loop plan | Requirement and workspace located |
-| Ready to build | feature-loop build (automatically chains into verify on completion) | Plan complete and user approves implementation |
-| Building | feature-loop build | Resume unfinished tasks |
-| Ready to verify | feature-loop verify | Build normally proceeds directly into verify within the same run. This status is a stopping point only when the chain is interrupted, the current cycle has exhausted its verify budget, verify round 1 stops because a required external environment is unavailable, or the user requests verification independently. |
-| Verifying | Consolidate the interrupted results | No silent re-runs; close the round from its results and the current cycle's count |
-| Needs fix | feature-loop build (resumes automatically within the same run) | The current cycle's round 1 found implementation defects; build resumes automatically and verify round 2 follows — unless the round stopped on a missing external environment (recorded in "Open items"), which the user provides first |
-| Needs re-plan | feature-loop plan | Round 1 found a design or requirement problem; fixing it would change scope or acceptance criteria, so the user decides |
-| Done | none | All required checks and acceptance criteria have passing evidence |
-| Verify limit | Stop; await the user's decision, including whether to re-plan | The current cycle's round 2 failed or is incomplete |
-
-If the document and code disagree, clarify first; never skip work by editing the status. If the count or round records are inconsistent, reconcile from existing evidence; never assume zero.
-
-## Feature document
-
-Keep `docs/features/<slug>.md` in the feature workspace as the only status document. Only the open stage loads the creation template for a new feature; other stages read the existing feature document. Fill in known information at creation and complete the design during plan, omitting inapplicable details.
