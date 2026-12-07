@@ -2,6 +2,7 @@
 name: handoff
 description: Save or resume a durable handoff when work transfers to another agent or session, or must survive context loss.
 argument-hint: "What will the next session be used for?"
+disable-model-invocation: true
 ---
 
 # Handoff

@@ -1,6 +1,7 @@
 ---
 name: blast-radius
 description: Assess what a proposed change can break outside its diff when downstream compatibility or hidden effects need investigation.
+disable-model-invocation: true
 ---
 
 # Blast Radius

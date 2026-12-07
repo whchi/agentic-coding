@@ -1,6 +1,7 @@
 ---
 name: feature-loop
 description: Run the staged open/plan/build/verify workflow when the user invokes feature-loop or resumes a feature document under docs/features/.
+disable-model-invocation: true
 ---
 
 # Feature Loop

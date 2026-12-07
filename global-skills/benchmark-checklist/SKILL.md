@@ -1,6 +1,7 @@
 ---
 name: benchmark-checklist
 description: Validate benchmark or eval measurements before claiming a performance difference or choosing between measured alternatives.
+disable-model-invocation: true
 ---
 
 # Benchmark Checklist

@@ -1,6 +1,7 @@
 ---
 name: debugging-playbook
 description: Diagnose a reported failure or flaky behavior when its cause is unknown, using a reproducible symptom and evidence from environment, data, and logic.
+disable-model-invocation: true
 ---
 
 # Debugging Playbook

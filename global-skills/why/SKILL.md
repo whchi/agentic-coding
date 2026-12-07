@@ -1,6 +1,7 @@
 ---
 name: why
 description: Investigate why code or a design decision exists using commits, discussions, and documented history; distinguish recorded intent from inference.
+disable-model-invocation: true
 ---
 
 # Why

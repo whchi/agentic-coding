@@ -1,6 +1,7 @@
 ---
 name: maintainable-code-review
 description: Compare module interfaces and abstractions before implementation, or review existing code and design patterns for clarity and cost of change.
+disable-model-invocation: true
 ---
 
 # Maintainable Code Review

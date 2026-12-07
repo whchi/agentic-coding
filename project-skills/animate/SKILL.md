@@ -1,6 +1,7 @@
 ---
 name: animate
 description: Build or tune a specific web UI animation, including timing, easing, interruption, and reduced-motion behavior; not a codebase motion audit.
+disable-model-invocation: true
 ---
 
 # Building Animations

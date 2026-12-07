@@ -1,6 +1,7 @@
 ---
 name: concurrency-review
 description: Review race conditions and idempotency when overlapping callers or retries can change shared state between a decision and its action.
+disable-model-invocation: true
 ---
 
 # Concurrency Review

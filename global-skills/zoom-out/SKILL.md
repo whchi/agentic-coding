@@ -1,6 +1,7 @@
 ---
 name: zoom-out
 description: Map an unfamiliar code area's role, callers, dependencies, and invariants when local code is insufficient to understand an intended change.
+disable-model-invocation: true
 ---
 
 # Zoom Out

@@ -1,6 +1,7 @@
 ---
 name: module-boundaries
 description: Choose folder and module organization, place persistence/application/domain responsibilities, or evaluate DDD adoption, bounded contexts, and aggregate invariants.
+disable-model-invocation: true
 ---
 
 # Module Boundaries

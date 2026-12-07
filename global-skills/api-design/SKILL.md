@@ -1,6 +1,7 @@
 ---
 name: api-design
 description: Design or review REST endpoint contracts when adding an endpoint or changing its request, response, authorization, or compatibility behavior.
+disable-model-invocation: true
 ---
 
 # API Design Patterns

@@ -1,6 +1,7 @@
 ---
 name: elenchos
 description: Challenge assumptions in an idea or repository plan, or untangle dependent decisions when the direction is unclear.
+disable-model-invocation: true
 ---
 
 # Elenchos

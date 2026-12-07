@@ -1,6 +1,7 @@
 ---
 name: testing-strategy
 description: Choose or review test levels, dependencies, and fixtures; use test-first implementation when explicitly requested or an authorized bug fix has an obvious, cheap local test path.
+disable-model-invocation: true
 ---
 
 # Testing Strategy
