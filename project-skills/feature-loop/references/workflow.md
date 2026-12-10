@@ -1,6 +1,6 @@
 # Shared loop workflow
 
-Keep one progress record at `docs/features/<slug>.md` alongside the code in the same workspace and version change. Check the actual workspace when resuming. The loop grants no permission to commit, push, merge, release or remove workspaces.
+Keep one progress record at `docs/features/<slug>.md` alongside the code on the active branch (see [close-out](#close-out-a-finished-feature)). Check the actual workspace when resuming. The loop grants no permission to commit, push, merge, release or remove workspaces.
 
 ## Choose a stage
 
@@ -54,9 +54,17 @@ Record **all** findings and unresolved blockers, even when several apply. Select
 
 For every external blocker include the [setup hint](verify.md#setup-hint), even when another row decides the status. Keep the next step consistent with that status.
 
+## Close out a finished feature
+
+Keep `docs/features/<slug>.md` tracked on the feature branch while work is active so remote environments and later sessions can resume from it. Once `Status` is `Done`:
+
+- Promote durable domain terms or architectural constraints into `CONTEXT.md` or `docs/adr/` with a reference to the issue or PR.
+- Record the concise outcome, evidence per acceptance criterion, and bidirectional issue/PR links in the PR description and, when authorized, on the linked Jira or GitHub issue.
+- After those records are in place, offer to remove `docs/features/<slug>.md` before merging so the main branch stays clean. Delete the file only with explicit user approval. Link the PR (and pre-deletion commit SHA if needed) rather than a file path that will be removed.
+
 ## One loop, few subagents
 
-Keep plan and verify in the main agent, using the model and reasoning / effort selected by the user. Delegate build to a separate agent using **Sonnet 5.5 with medium effort in Claude Code**, or **GPT-6.1 Terra (`gpt-6.1-terra`) with medium reasoning in Codex**. The build agent implements the plan and runs local checks, then returns to the main agent for verify. Apply the same build settings when fixing implementation defects.
+Keep plan and verify in the main agent, using the model and reasoning / effort selected by the user. Delegate build to a separate agent using the build model and reasoning / effort configured for the active provider or project (defaulting to a balanced coding model with medium effort when unspecified). The build agent implements the plan and runs local checks, then returns to the main agent for verify. Apply the same build settings when fixing implementation defects.
 
 Spawn additional subagents only when one of these applies, and name the reason in the stage's log:
 

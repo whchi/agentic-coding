@@ -297,6 +297,38 @@
         "activate": [],
         "not_activate": ["reflect", "correct"]
       }
+    },
+    {
+      "id": "requirement-breakdown-explicit",
+      "prompt": "/requirement-breakdown 請把這份匯出客戶規格拆成可獨立交付的卡片、估點和前置條件。",
+      "expect": {
+        "activate": ["requirement-breakdown"],
+        "not_activate": ["requirement-to-ticket", "feature-loop"]
+      }
+    },
+    {
+      "id": "plain-story-split-not-requirement-breakdown",
+      "prompt": "幫我想一下這個匯出功能大概可以分成哪幾個階段來做，先口頭討論就好。",
+      "expect": {
+        "activate": [],
+        "not_activate": ["requirement-breakdown", "requirement-to-ticket"]
+      }
+    },
+    {
+      "id": "requirement-to-ticket-explicit",
+      "prompt": "/requirement-to-ticket 幫我檢查平台連線，預覽 docs/export/cards.json 要開的票，先不要寫入。",
+      "expect": {
+        "activate": ["requirement-to-ticket"],
+        "not_activate": ["requirement-breakdown", "feature-loop"]
+      }
+    },
+    {
+      "id": "plain-issue-mention-not-requirement-to-ticket",
+      "prompt": "幫我查一下這個 repo 目前有哪些 open 的 GitHub issues。",
+      "expect": {
+        "activate": [],
+        "not_activate": ["requirement-to-ticket", "feature-loop"]
+      }
     }
   ]
 }

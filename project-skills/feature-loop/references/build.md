@@ -4,7 +4,7 @@ Read the [shared verification rules](gates.md). The main agent owns the feature 
 
 ## Before implementation
 
-1. Check the registered workspace, diff, current plan, task progress, cycle and verify count. Require a complete plan and authority to start or resume under the [shared workflow](workflow.md). Report missing prerequisites and stop.
+1. Check the registered workspace, diff, current plan, task progress, cycle and verify count. For work from a card, [recheck its prerequisites](card.md#check-what-can-start). Require a complete plan and authority to start or resume under the [shared workflow](workflow.md). Report missing prerequisites and stop.
 2. Record the user's instruction or the verification handoff authorizing this work. For a repair, add the confirmed defects to the tasks and limit fixes to the approved plan. Set `Building`.
 
 ## Implement

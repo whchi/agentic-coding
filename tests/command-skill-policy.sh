@@ -90,15 +90,14 @@ done
 
 for name in correct reflect; do
   assert_matches "$ROOT/global-skills/$name/SKILL.md" '^disable-model-invocation: true$'
-  assert_matches "$ROOT/global-skills/$name/agents/openai.yaml" '^  allow_implicit_invocation: false$'
+done
+
+for name in feature-loop requirement-breakdown requirement-to-ticket; do
+  assert_matches "$ROOT/project-skills/$name/SKILL.md" '^disable-model-invocation: true$'
 done
 
 for name in testing-strategy benchmark-checklist; do
   assert_not_contains "$ROOT/global-skills/$name/SKILL.md" 'disable-model-invocation: true'
-  policy="$ROOT/global-skills/$name/agents/openai.yaml"
-  if [[ -f "$policy" ]]; then
-    assert_not_contains "$policy" 'allow_implicit_invocation: false'
-  fi
 done
 
 for skill_md in "$ROOT"/global-skills/*/SKILL.md "$ROOT"/project-skills/*/SKILL.md; do

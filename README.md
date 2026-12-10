@@ -14,6 +14,7 @@ Start with the smallest step that produces the result you need. Names below use 
 | A failure with an unknown cause | Use `debugging-playbook` to narrow it down. A diagnosis request ends with evidence. |
 | Decisions still depend on each other | Use `elenchos` to resolve choices and identify blocked work. |
 | The discussion is ready to share | Invoke [to-spec](commands/to-spec.md) for a local spec or draft. Reuse the existing feature document when present. |
+| Requirements need individual tickets | Use the [coding agent flow](#coding-agent-flow) to split work, publish to Jira or GitHub Issues if needed, and take one card into development. |
 | Work needs tracked stages or a restart | Use [feature-loop](project-skills/feature-loop/SKILL.md) to open a new feature or adopt a spec draft in place. Plan, approve build and verify. Resume from the same document. |
 | You need acceptance evidence or a merge assessment | Choose [qa](commands/qa.md) for behavior, [code-review](commands/code-review.md) for a particular change. |
 | You want improvements beyond a diff | [architecture-review](commands/architecture-review.md) surveys real change costs and ranks options. |
@@ -62,9 +63,8 @@ cd ~/agentic-coding
 | Directory | Target | Description |
 |---|---|---|
 | `global-skills/` | Provider global skills directory (see below) | Cross-project engineering skills |
-| `project-skills/` | Provider project skills directory (see below) | Stack-specific or project-local engineering skills |
+| `project-skills/` | Provider project skills directory (see below) | Stack-specific and project-local engineering or workflow skills |
 | `commands/` | Provider commands / prompts directory (see below) | Reusable command templates |
-| `coding-agent-flow/` | Not installed | Skills for a future coding-agent workflow, kept together as one package; `setup.sh` does not install these yet. |
 | `evals/` | Repository contributors | Versioned skill-routing and skill-behavior cases, and ignored run results; see [evals/README.md](evals/README.md). |
 | `CONTEXT.example.md` | Copy to a project's repo root | Example domain glossary; copy to `CONTEXT.md` when needed. |
 
@@ -92,9 +92,9 @@ A skill **with** this field installs only for the listed providers; a skill **wi
 
 ### Invocation and upgrades
 
-Scope determines where an item is installed. Invocation determines who can start it. All commands and the skills `correct`, `reflect` and `feature-loop` specify manual invocation for both Claude Code and Codex. Invoke `feature-loop` explicitly to start a stage or resume a tracked feature. A generic feature request starts no workflow.
+Scope determines where an item is installed. Invocation determines who can start it. All commands, the three coding agent flow skills, `correct` and `reflect` specify `disable-model-invocation: true` in frontmatter. Invoke `feature-loop` explicitly to start a stage or resume a tracked feature. A generic feature request starts no workflow.
 
-- Edit commands once in `commands/`. Claude receives that file with [manual invocation](https://code.claude.com/docs/en/skills) set in frontmatter. Codex and agy receive a package with the same body, `disable-model-invocation: true` and [Codex policy](https://developers.openai.com/codex/skills/) in `agents/openai.yaml`. Codex also retains the prompt file for compatibility.
+- Edit commands once in `commands/`. Claude receives that file with [manual invocation](https://code.claude.com/docs/en/skills) set in frontmatter. Codex and agy receive a package with the same body and `disable-model-invocation: true` in `SKILL.md`. Codex also retains the prompt file for compatibility.
 - Codex and agy share project packages. Removing a shared package affects both. Review `--dry-run` and preserve local edits before reinstalling. If a personal skill occupies the destination, resolve the name conflict first.
 - If Codex lists different copies of a skill, compare the paths and versions. Disable only the superseded absolute `SKILL.md` path in `[[skills.config]]` with `enabled = false`. A name-wide rule can disable the desired copy too. Check discovery in a fresh session.
 
@@ -125,6 +125,8 @@ Scope determines where an item is installed. Invocation determines who can start
 | `feature-loop` | Staged feature workflow: open → plan → build → verify, with a feature document and a 2-round verify budget |
 | `frontend-patterns` | React components, state/effect boundaries, render-safe API data handling, performance, and accessibility |
 | `js-ts-coding-standards` | JS / TS / React / Node coding standards and pure domain rule extraction |
+| `requirement-breakdown` | Clarify user goals and Gherkin scenarios into independently deliverable cards, estimates, and prerequisites (`cards.json`) |
+| `requirement-to-ticket` | Detect Jira MCP or GitHub Issues, publish and reconcile `cards.json` tickets, and hand off to `feature-loop` |
 
 
 ### Commands
@@ -144,16 +146,20 @@ Install the QA command with `./setup.sh <provider> install commands --global qa`
 
 Standalone QA may add tests. Review inspects the selected change. Both can reuse evidence for matching code, environment and scope. Inside `feature-loop`, build runs local checks and walks new UI paths interactively. The main agent independently runs required checks during each new verify round, leaves product and test code unchanged during verification, and observes the two-round limit per plan cycle.
 
-### Coding Agent Flow (not installed)
+### Coding Agent Flow
 
-Skills that will make up a future coding-agent workflow. Kept in `coding-agent-flow/` as one package and not installed by `setup.sh`; copy manually when needed.
+Install the three workflow skills from `project-skills/` together (without stack-specific skills) with Python 3.9+ available. Choose `codex`, `claude`, `agy` or `all`. Preview with `--dry-run`. Review local edits before using `reinstall flow`, which replaces all three directories, including an existing `feature-loop`.
 
-| Skill | Description |
-|---|---|
-| `requirement-breakdown` | Turn requirements into user goals, Gherkin scenarios, and a tracker-agnostic `cards.json` backlog |
-| `requirement-to-jira` | Create, update, or reconcile Jira cards from a `cards.json` via Jira MCP (depends on `requirement-breakdown`) |
+```bash
+./setup.sh codex install flow --project --target /path/to/project
+```
 
-New cards list direct prerequisite IDs in `blocked_by`. Check the graph with `python3 coding-agent-flow/requirement-breakdown/scripts/check_dependencies.py cards.json` (Python 3.9+). For historical files, `--allow-legacy` reports missing fields as unknown. Tracker writes, including native links, require scoped authorization. Run `python3 tests/card-dependencies.py` for the graph tests.
+1. Invoke [requirement-breakdown](project-skills/requirement-breakdown/SKILL.md) with an idea, design or existing spec. Review goals and scenarios in `user-goal.md`, estimates in `breakdown.md` and the corresponding cards in `cards.json`. A separate `to-spec` step is optional.
+2. To publish, invoke [requirement-to-ticket](project-skills/requirement-to-ticket/SKILL.md) with the list path. This replaces `requirement-to-jira` and accepts existing Jira keys. The agent checks Jira MCP and GitHub Issues, honors a recorded destination, selects the only usable option or asks when ambiguous. If setup is needed it supplies [installation prompts](project-skills/requirement-to-ticket/references/setup.md). Authorize the target and changes before publication.
+3. Start one [feature-loop](project-skills/feature-loop/references/card.md) per selected card. In Codex use `$feature-loop open path/to/cards.json F01.1`, `$feature-loop open TEAM-123` or `$feature-loop open https://github.com/OWNER/REPO/issues/42`. Use `/feature-loop` in Claude Code. A local card works before publication.
+4. Run `feature-loop plan <slug>`. Resolve prerequisites, then approve `feature-loop build <slug>` to implement and verify. Keep approvals, round counts and evidence in `docs/features/<slug>.md` on the branch while active for remote handoffs. Once `Done`, post the summary and PR link to the Jira or GitHub issue when authorized, promote any durable decisions to `CONTEXT.md` or `docs/adr/`, and remove the tracking file before merge with explicit approval.
+
+`blocked_by` lists direct card IDs. `blockers` records outstanding decisions or resources. Check actual completion before starting work. For older lists, verify missing information against the original sources. Run `python3 tests/card-dependencies.py` and `python3 tests/ticket-selection.py` to check dependency and destination handling.
 
 ## Skill boundaries
 

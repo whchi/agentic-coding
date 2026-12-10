@@ -1,0 +1,11 @@
+# GitHub Issues
+
+Record the confirmed destination in `meta.target`, e.g. `{"system":"github","host":"github.com","repo":"acme/payroll"}`, and target that exact host and repository for all reads and writes. Verify repository visibility before publishing and ensure internal details, account identifiers, and source links are appropriate for the repository's audience.
+
+## Creating and Reconciling Issues
+
+- Use an available GitHub connector or follow the [GitHub CLI (`gh issue create`)](https://cli.github.com/manual/gh_issue_create) interface. Search across all states with full pagination, excluding pull requests. Match by full issue URL and source-card identifier. Because search indexing can lag, check recent issue lists and body text whenever a creation outcome is uncertain; if ambiguity remains, preserve progress and report.
+- Use `summary` as the issue title and populate the body per the [shared ticket description](card-contract.md#shared-ticket-description), including estimate with unit, prerequisite issue links, open blockers, and acceptance scenarios. With the CLI, pass the full Markdown body over stdin via `gh issue create --repo HOST/OWNER/REPO --title "$summary" --body-file -`, treating all source text strictly as data.
+- Store the returned canonical issue URL in `key`, e.g. `https://github.com/acme/payroll/issues/42`. Read back title, body, state, relationships, and any authorized labels or assignees. When updating existing issues, preserve checked boxes, discussion comments, and edits made by others.
+- Render subtasks as a Markdown checklist inside the parent issue by default, leaving `tasks[].key` as `null` while preserving URLs on any subtasks already linked to separate issues. Only create standalone sub-issues when explicitly requested after confirming tool support, parent issue, count, and authorization: include the parent URL and exact subtask title in each child body, backfill each URL sequentially, verify native parent–child links, and check unlinked issues during retries. Keep points on the parent card.
+- Reconcile native blocking relationships separately from parent–child links. Create native links only when authorized and supported by the active tool; otherwise retain body references and report the gap. Update GitHub Projects, post comments, or close issues only under separate explicit authorization.
