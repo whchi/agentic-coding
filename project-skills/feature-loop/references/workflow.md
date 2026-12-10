@@ -64,7 +64,7 @@ Keep `docs/features/<slug>.md` tracked on the feature branch while work is activ
 
 ## One loop, few subagents
 
-Keep plan and verify in the main agent, using the model and reasoning / effort selected by the user. Delegate build to a separate agent using **Sonnet 5.5 with medium effort in Claude Code**, or **GPT-6.1 Terra (`gpt-6.1-terra`) with medium reasoning in Codex**. The build agent implements the plan and runs local checks, then returns to the main agent for verify. Apply the same build settings when fixing implementation defects.
+Keep plan and verify in the main agent, using the model and reasoning / effort selected by the user. Delegate build (and defect fixes) to a separate agent using the [build agent settings](build-agent.md). The build agent implements the plan and runs local checks, then returns to the main agent for verify.
 
 Spawn additional subagents only when one of these applies, and name the reason in the stage's log:
 
