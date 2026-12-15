@@ -91,6 +91,7 @@ fi
 echo '{"cards":[{"id":"A","blocked_by":[],"blockers":[]}]}' > "$FLOW_TARGET/cards.json"
 for dir in "$FLOW_TARGET/.agents/skills" "$FLOW_TARGET/.claude/skills"; do
   assert_file "$dir/feature-loop/references/workflow.md"
+  python3 "$dir/feature-loop/scripts/limits.py" --help >/dev/null
   assert_file "$dir/requirement-to-ticket/SKILL.md"
   assert_file "$dir/requirement-to-ticket/references/card-contract.md"
   python3 "$dir/requirement-to-ticket/scripts/check_dependencies.py" "$FLOW_TARGET/cards.json" >/dev/null

@@ -48,7 +48,7 @@ if [[ "$PROVIDER" != "all" ]] && ! contains_item "$PROVIDER" "${ALL_PROVIDERS[@]
   provider_choices="$(IFS='|'; echo "${ALL_PROVIDERS[*]}|all")"
   echo "error: provider is required: ${ALL_PROVIDERS[*]} or all" >&2
   echo "" >&2
-  echo "Usage: ./setup.sh <$provider_choices> [install|reinstall|uninstall] [skills|commands|all] [--global|--project] [name] [--target path] [--dry-run]" >&2
+  echo "Usage: ./setup.sh <$provider_choices> [install|reinstall|uninstall] [skills|commands|hooks|all] [--global|--project] [name] [--target path] [--dry-run]" >&2
   echo "       ./setup.sh <$provider_choices> install|reinstall flow --project [--target path] [--dry-run]" >&2
   exit 1
 fi
@@ -364,6 +364,10 @@ install_one_skill() {
   fi
 }
 
+setup_hooks() {
+  python3 "$SCRIPT_DIR/scripts/feature-loop-hooks.py" "$PROJECT_ROOT" "$PROVIDER" "$ACTION" "$DRY_RUN"
+}
+
 setup_skills() {
   local action="$1" scope="$2" name="$3"
 
@@ -533,6 +537,7 @@ menu() {
   echo ""
   echo "Run with arguments, e.g.:"
   echo "  ./setup.sh $PROVIDER install skills --global"
+  echo "  ./setup.sh $PROVIDER install hooks --project"
   echo "  ./setup.sh $PROVIDER reinstall skills --project frontend-patterns"
   echo "  ./setup.sh $PROVIDER install all --project --target /path/to/project"
   echo "  ./setup.sh $PROVIDER install flow --project   # requirement-breakdown, requirement-to-ticket, feature-loop"
@@ -551,7 +556,7 @@ case "${ACTION}" in
   menu)        menu ;;
   install | reinstall | uninstall)
     kind="${1:-}"
-    [[ -n "$kind" ]] || die "$ACTION requires skills, commands, all, or flow"
+    [[ -n "$kind" ]] || die "$ACTION requires skills, commands, hooks, all, or flow"
     shift
 
     scope=""
@@ -587,6 +592,10 @@ case "${ACTION}" in
     [[ -n "$scope" ]] || die "$kind requires --global or --project"
     [[ -z "$PROJECT_TARGET" || "$scope" == "--project" ]] || die "--target can only be used with --project"
     [[ "$kind" != "all" || -z "$name" ]] || die "all does not accept an item name"
+    if [[ "$kind" == hooks ]]; then
+      [[ "$scope" == --project ]] || die "hooks requires --project"
+      [[ -z "$name" ]] || die "hooks does not accept an item name"
+    fi
     if [[ "$kind" == flow ]]; then
       [[ "$scope" == --project ]] || die "flow requires --project"
       [[ -z "$name" ]] || die "flow does not accept an item name"
@@ -604,12 +613,14 @@ case "${ACTION}" in
     case "$kind" in
       skills)    setup_skills "$ACTION" "$scope" "$name" ;;
       commands)  setup_commands "$ACTION" "$scope" "$name" ;;
+      hooks)     setup_hooks ;;
       flow)      setup_flow "$ACTION" ;;
       all)
         setup_skills "$ACTION" "$scope" ""
         setup_commands "$ACTION" "$scope" ""
+        if [[ "$scope" == --project ]]; then setup_hooks; fi
         ;;
-      *) die "$ACTION requires skills, commands, all, or flow" ;;
+      *) die "$ACTION requires skills, commands, hooks, all, or flow" ;;
     esac
     ;;
   *)           menu ;;

@@ -4,6 +4,8 @@ Plan uses this file to define verification checks; build runs local checks for i
 
 ## Confirm runnable commands first
 
+Plan, build and verify use the [shared two-command test queue](workflow.md#parallel-limits). Include the wrapper in planned test commands and use it for every run, including delegated work. Record the actual result after the command exits. A queued test is pending.
+
 - Use the project's manifests and scripts to identify actual commands, runtime, and required services. Read [tech stack](tech-stack.md) only when its Node/pnpm/React/Hono/Drizzle example matches the project.
 - Run from the correct location in the feature workspace; when using workspace filters, take the actual package names from the manifests instead of guessing script or package names.
 - If the repo has no app skeleton, scripts, or test environment yet, record the gap; needed capabilities should be added in plan/build. Never treat nonexistent commands or "no tests to run" as passing.

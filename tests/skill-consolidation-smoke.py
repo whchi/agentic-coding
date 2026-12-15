@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check installer properties over the full catalog and generated local edits."""
 
+import json
 import os
 import subprocess
 import tempfile
@@ -9,6 +10,7 @@ from itertools import product
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+HOOK_FILES = {"codex": ".codex/hooks.json", "claude": ".claude/settings.json", "agy": ".agents/hooks.json"}
 RETIRED = {
     "global": (
         "grilling",
@@ -134,6 +136,11 @@ class PackageTests(unittest.TestCase):
                     retired.difference_update(p.stem for p in (ROOT / "commands").glob("*.md"))
                 self.assertFalse(retired & installed_names)
                 expected: set[Path] = set()
+                if scope == "project":
+                    config = (self.target / HOOK_FILES[provider]).relative_to(self.base)
+                    expected.add(config)
+                    for script in ("limits.py", "pre_tool_use.py"):
+                        expected.add(config.parent / "hooks/parallel-limits" / script)
                 for package in (ROOT / (scope + "-skills")).iterdir():
                     if not package.is_dir() or package.name.startswith("."):
                         continue
@@ -152,6 +159,64 @@ class PackageTests(unittest.TestCase):
                 self.assertEqual(set(before), expected)
                 self.setup_cli("install", "all")
                 self.assertEqual(files(self.base), before)
+
+    def test_installed_feature_loop_hooks(self):
+        for provider, filename in HOOK_FILES.items():
+            with self.subTest(provider=provider):
+                self.workspace(provider, "project")
+                path = self.target / filename
+                path.parent.mkdir(parents=True, exist_ok=True)
+                subprocess.run(["git", "init", "-q"], cwd=self.target, check=True)
+                agy = provider == "agy"
+                existing = {"matcher": "other", "hooks": [{"type": "command", "command": "true"}]}
+                key = "other" if agy else "hooks"
+                path.write_text(json.dumps({key: {"PreToolUse": [existing]}}))
+                original = path.read_bytes()
+                self.setup_cli("install", "flow")
+                self.assertEqual(original, path.read_bytes())
+                self.setup_cli("uninstall", "skills", "feature-loop")
+                self.setup_cli("install", "hooks")
+                self.setup_cli("install", "hooks")
+                skill = self.target / self.skills / "feature-loop"
+                self.assertFalse(skill.exists())
+                runner = path.parent / "hooks/parallel-limits/limits.py"
+                subprocess.run(["python3", str(runner), "test", "true"], cwd=self.target, check=True)
+                config = json.loads(path.read_text())
+                self.assertEqual(config[key]["PreToolUse"][0], existing)
+                rules = config["feature-loop-limits" if agy else "hooks"]["PreToolUse"]
+                self.assertEqual(len(rules), 1 if agy else 2)
+                self.assertEqual(rules[-1]["matcher"], "run_command" if agy else "Bash")
+                command = rules[-1]["hooks"][0]["command"]
+                for line, deny in [
+                    ("cd app && CI=1 pnpm --filter ui test:unit", True),
+                    ("git -C app worktree add ../new", True),
+                    ("bash -lc 'python3 -m pytest'", True),
+                    ("python3 limits.py test npm test && npm test", True),
+                    ("python3 limits.py test pnpm test", False),
+                    ("python3 limits.py worktree -b feature/a ../a HEAD", False),
+                    ("git worktree list && echo 'npm test'", False),
+                ]:
+                    payload = ({"toolCall": {"name": "run_command", "args": {"CommandLine": line}}}
+                               if agy else {"tool_name": "Bash", "tool_input": {"command": line}})
+                    output = subprocess.check_output(
+                        ["sh", "-c", command], input=json.dumps(payload), text=True,
+                        cwd=self.target, env=dict(os.environ, CLAUDE_PROJECT_DIR=str(self.target)))
+                    response = json.loads(output)
+                    if deny:
+                        decision = response["decision"] if agy else response["hookSpecificOutput"]["permissionDecision"]
+                        self.assertEqual(decision, "deny", line)
+                        self.assertIn("limits.py", output)
+                    else:
+                        self.assertEqual(response, {}, line)
+                registered = path.read_bytes()
+                self.setup_cli("reinstall", "skills", "feature-loop")
+                self.assertEqual(path.read_bytes(), registered)
+                self.setup_cli("reinstall", "hooks")
+                self.assertEqual(path.read_bytes(), registered)
+                self.setup_cli("uninstall", "hooks")
+                self.assertEqual(json.loads(path.read_text()), {key: {"PreToolUse": [existing]}})
+                self.assertFalse(runner.exists())
+                self.assertTrue((skill / "scripts/limits.py").is_file())
 
     def test_local_edits_survive_install_and_reinstall_restores_original(self):
         for (provider, scope), kind in product(LOCATIONS, ("skills", "commands")):

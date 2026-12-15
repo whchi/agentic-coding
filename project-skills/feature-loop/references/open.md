@@ -10,7 +10,7 @@ Identify the requirement or English kebab-case slug. Inspect Git status, existin
 
 ## Register the feature
 
-1. Resolve the user's base ref or current HEAD and record the ref and SHA. Stop if Git or the base commit is unavailable. Reuse a branch only when the user explicitly selected it. Otherwise create `feature/<slug>`. Use a worktree when isolation is needed. Preserve unrelated work and check the destination for conflicting versions before writing.
+1. Resolve the user's base ref or current HEAD and record the ref and SHA. Stop if Git or the base commit is unavailable. Reuse a branch only when the user explicitly selected it. Otherwise create `feature/<slug>`. When isolation is needed, create the worktree and any new branch together through the [six-worktree limit](workflow.md#parallel-limits). Preserve unrelated work and check the destination for conflicting versions before writing.
 2. Use the [feature template](../assets/feature-template.md) for missing structure. For a new document, fill in known requirements or link the authoritative external spec. For a draft at the feature path, extend it in place in the selected workspace. Carry over any uncommitted draft content if changing workspaces. Preserve existing text, IDs, decisions, links and open questions. Add only missing sections and tracking fields. Never replace the draft with the template or duplicate requirements.
 3. Record the actual workspace and branch, the opening instruction and the initial state from the shared workflow. Check the resulting document against the original. Leave unresolved design decisions for plan.
 

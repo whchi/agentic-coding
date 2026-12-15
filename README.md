@@ -40,7 +40,7 @@ cd ~/agentic-coding
 # Bulk `reinstall` also removes retired skills/commands tracked in `setup.sh`
 # (`RETIRED_*`), leaving unrelated third-party items untouched.
 
-# Install project skills + commands into another project
+# Install project skills, commands and hooks into another project
 ./setup.sh codex install all --project --target /path/to/your/project
 ./setup.sh claude install all --project --target /path/to/your/project
 ./setup.sh agy install all --project --target /path/to/your/project
@@ -160,6 +160,28 @@ Install the three workflow skills from `project-skills/` together (without stack
 4. Run `feature-loop plan <slug>`. Resolve prerequisites, then approve `feature-loop build <slug>` to implement and verify. Keep approvals, round counts and evidence in `docs/features/<slug>.md` on the branch while active for remote handoffs. Once `Done`, post the summary and PR link to the Jira or GitHub issue when authorized, promote any durable decisions to `CONTEXT.md` or `docs/adr/`, and remove the tracking file before merge with explicit approval.
 
 `blocked_by` lists direct card IDs. `blockers` records outstanding decisions or resources. Check actual completion before starting work. For older lists, verify missing information against the original sources. Run `python3 tests/card-dependencies.py` and `python3 tests/ticket-selection.py` to check dependency and destination handling.
+
+Within one Git repository, [feature-loop parallel limits](project-skills/feature-loop/references/workflow.md#parallel-limits) allow six linked worktrees plus the primary checkout. Build and verify share two test slots across those checkouts. Additional test commands wait in order. The bundled helper needs Python 3.9+ and local file locks on macOS or Linux.
+
+### Soft and hard limits
+
+- **Soft limit** — `skills` and `flow` install the feature-loop instructions and runner. Agents following the instructions queue their tests and check worktree capacity.
+- **Hard limit for recognized shell commands** — `hooks` installs a project-wide `PreToolUse` guard and its own runner under the provider's `hooks/parallel-limits/`. The runners share the Git common directory and queue. The hook works independently of installed skills.
+- `all --project` includes both layers and commands. Hooks are project-only. For earlier bundled installations, run `install hooks` to migrate registration or `uninstall hooks` to opt out before replacing the old skill.
+
+```bash
+./setup.sh all install skills --project feature-loop --target /path/to/project
+./setup.sh all install hooks --project --target /path/to/project
+./setup.sh all uninstall hooks --project --target /path/to/project
+```
+
+| Provider | Project configuration | Activation |
+| --- | --- | --- |
+| [Codex](https://learn.chatgpt.com/docs/hooks) | `.codex/hooks.json` | Trust the project and review the hook in `/hooks`. Run from the Git repository or a subdirectory. |
+| [Claude Code](https://code.claude.com/docs/zh-TW/hooks-guide) | `.claude/settings.json` | Check the Bash hook in `/hooks` after loading project settings. |
+| [Antigravity](https://antigravity.google/docs/hooks/) | `.agents/hooks.json` | Open the project root and check the run_command hook in `/hooks`. |
+
+The hook rejects recognized direct test commands and `git worktree add`, even outside a feature session. Retry with the [shared runner](project-skills/feature-loop/references/workflow.md#parallel-limits). Shell aliases, indirect scripts, custom runners, disabled hooks and commands outside provider tools can bypass detection. Check activation with a harmless direct `pytest --version` request and confirm the agent receives the limits.py hint. Each provider manages its own hook registration.
 
 ## Skill boundaries
 
@@ -298,3 +320,4 @@ codegraph init -i
 - https://github.com/alchaincyf/nuwa-skill
 - https://youtu.be/tiN6T1LewmQ?si=QKDpz3RYGOYol90i
 - https://x.com/sairahul1/status/2102694818485096803?s=61&t=gcYoBbs7MKWkPpEtJ0C0Dw
+- https://github.com/microsoft/playwright-cli

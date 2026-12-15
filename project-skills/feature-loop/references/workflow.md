@@ -2,6 +2,15 @@
 
 Keep one progress record at `docs/features/<slug>.md` alongside the code on the active branch (see [close-out](#close-out-a-finished-feature)). Check the actual workspace when resuming. The loop grants no permission to commit, push, merge, release or remove workspaces.
 
+## Parallel limits
+
+From the target checkout, set `LIMITS` to the absolute path of this skill's [limits.py](../scripts/limits.py). Pass that path and these rules to every delegated agent. Use Python 3.9+ on macOS or Linux with writable Git common storage and local file locks. If coordination is unavailable, report the blocker before starting affected commands.
+
+- **Six linked worktrees per repository**, excluding the primary checkout. For every new worktree, run `python3 "$LIMITS" worktree -b feature/<slug> <path> <base>` with the actual arguments you would give `git worktree add`. At capacity defer new work until a slot opens. Continue existing work without removing, pruning or repurposing another checkout.
+- **Two concurrent test commands across all checkouts**, including the primary checkout. Wrap each unit, integration, feature and E2E invocation, including focused runs and retries, with `python3 "$LIMITS" test <command> [args...]`. For example, `python3 "$LIMITS" test pnpm exec vitest run src/cart.test.ts`. Run one foreground test runner per invocation. Queued commands start in registration order as slots free up. Let the existing process wait. Do not launch duplicate retries. Runner-internal workers share that command's slot.
+
+Follow these soft limits even without hooks. Optional project hooks enforce the same limits by rejecting recognized direct commands. On denial retry through the indicated helper. Wrap custom test scripts too. These limits coordinate participants sharing one Git common directory. Independent clones and commands outside the helper do not participate in the queue. Coding, review, lint and builds without tests can proceed while tests wait.
+
 ## Choose a stage
 
 Follow the requested stage. Explicit [open](open.md) only locates or registers a feature, including an existing spec draft. Other stages require a registered feature. If registration is missing, suggest open and stop. If the workspace, document or counters conflict, reconcile from evidence and ask about unresolved differences before changing progress. Never assume a missing count is zero.
@@ -37,7 +46,7 @@ Only an explicit user decision to revise scope, design or acceptance criteria st
 
 On entry to verify, handle an existing `Verifying` status first, even at `2 / 2`. Close that interrupted round using only recorded evidence. Mark unfinished checks, apply the table as incomplete, and stop regardless of the result. Run no checks and do not increment again. Any further round needs user approval and remaining budget.
 
-For a fresh round, require a matching completed build and available budget. Before the first check, persist `Verifying`, increment the count, and log cycle, round, time, actual HEAD and the scope of uncommitted changes. The round covers this one snapshot and counts even if blocked or interrupted.
+For a fresh round, require a matching completed build and available budget. Before the first check, persist `Verifying`, increment the count, and log cycle, round, time, actual HEAD and the scope of uncommitted changes. Start with the diff review so verification is underway before queuing tests. Waiting for capacity never starts another round or counts as a fix attempt. The round covers this one snapshot and counts even if blocked or interrupted.
 
 ## Close a verification round
 
