@@ -28,12 +28,12 @@ Start with the smallest step that produces the result you need. Names below use 
 git clone --depth 1 git@github.com:whchi/agentic-coding.git ~/agentic-coding
 cd ~/agentic-coding
 
-# Install all global skills + commands
+# Install global skills, commands and rules
 ./setup.sh codex install all --global
 ./setup.sh claude install all --global
 ./setup.sh agy install all --global
 # or every provider at once
-./setup.sh all reinstall all --global
+./setup.sh all install all --global
 
 # Codex and Antigravity (agy) share `.agents/skills` for project installs. Consistent
 # existing skills are skipped; use `reinstall` when their contents differ.
@@ -50,6 +50,7 @@ cd ~/agentic-coding
 # ~/agentic-coding/setup.sh codex install all --project
 
 # Or pick individual items
+./setup.sh all install rules --global
 ./setup.sh codex install skills --global api-design
 ./setup.sh codex reinstall skills --project frontend-patterns --target /path/to/your/project
 ./setup.sh claude uninstall commands --global qa
@@ -70,13 +71,15 @@ cd ~/agentic-coding
 
 Install targets, as defined in `setup.sh`:
 
-| Provider | Global skills | Global commands | Project skills | Project commands |
-|---|---|---|---|---|
-| codex | `~/.agents/skills/` | `~/.agents/skills/` and `~/.codex/prompts/` | `.agents/skills/` | `.agents/skills/` and `.codex/prompts/` |
-| claude | `~/.claude/skills/` | `~/.claude/commands/` | `.claude/skills/` | `.claude/commands/` |
-| agy | `~/.gemini/config/skills/` | `~/.gemini/config/skills/` (`SKILL.md`) | `.agents/skills/` | `.agents/skills/` (`SKILL.md`) |
+| Provider | Global rules | Global skills | Global commands | Project skills | Project commands |
+|---|---|---|---|---|---|
+| codex | `~/.codex/AGENTS.md` | `~/.agents/skills/` | `~/.agents/skills/` and `~/.codex/prompts/` | `.agents/skills/` | `.agents/skills/` and `.codex/prompts/` |
+| claude | `~/.claude/CLAUDE.md` | `~/.claude/skills/` | `~/.claude/commands/` | `.claude/skills/` | `.claude/commands/` |
+| agy | `~/.gemini/GEMINI.md` | `~/.gemini/config/skills/` | `~/.gemini/config/skills/` (`SKILL.md`) | `.agents/skills/` | `.agents/skills/` (`SKILL.md`) |
 
-OpenCode and Pi are paused in `setup.sh`. Their target configurations are retained; add the provider to `ALL_PROVIDERS` to re-enable it. Pi may still discover skills installed by Codex in their shared `.agents/skills` directories.
+`setup.sh` supports Codex, Claude Code and Antigravity. Use the `all` provider selector to run setup for all three.
+
+`rules --global` copies this repo's [AGENTS.md](AGENTS.md) to the provider's global rules file. `install` preserves files with different content and reports a conflict. Review local changes before running `reinstall rules --global` or `reinstall all --global`, which replace the file. `uninstall rules --global` removes a file that matches the current source.
 
 The repository-evidence workflow in `elenchos` creates context and decision documents only when a project needs them. See `CONTEXT.example.md` for a reference implementation of the format.
 

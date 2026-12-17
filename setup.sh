@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 #
-# setup.sh - Install, reinstall, or uninstall skills and commands from this repo.
+# setup.sh - Manage skills, commands, hooks and global rules.
 #
 # Usage:
 #   ./setup.sh codex                                # menu
 #   ./setup.sh claude install skills --global       # install all global skills
-#   ./setup.sh codex reinstall all --global         # reinstall all global skills + commands
+#   ./setup.sh codex install rules --global         # install ~/.codex/AGENTS.md
+#   ./setup.sh codex reinstall all --global         # reinstall all global assets
 #   ./setup.sh claude install all --project --target /path/to/project
 #   ./setup.sh codex install flow --project        # breakdown, ticket, feature-loop
 #   ./setup.sh codex reinstall skills --project frontend-patterns --dry-run
@@ -25,7 +26,6 @@
 
 set -euo pipefail
 
-# Add opencode or pi to re-enable them.
 ALL_PROVIDERS=(codex claude agy)
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
@@ -48,7 +48,7 @@ if [[ "$PROVIDER" != "all" ]] && ! contains_item "$PROVIDER" "${ALL_PROVIDERS[@]
   provider_choices="$(IFS='|'; echo "${ALL_PROVIDERS[*]}|all")"
   echo "error: provider is required: ${ALL_PROVIDERS[*]} or all" >&2
   echo "" >&2
-  echo "Usage: ./setup.sh <$provider_choices> [install|reinstall|uninstall] [skills|commands|hooks|all] [--global|--project] [name] [--target path] [--dry-run]" >&2
+  echo "Usage: ./setup.sh <$provider_choices> [install|reinstall|uninstall] [skills|commands|hooks|rules|all] [--global|--project] [name] [--target path] [--dry-run]" >&2
   echo "       ./setup.sh <$provider_choices> install|reinstall flow --project [--target path] [--dry-run]" >&2
   exit 1
 fi
@@ -71,29 +71,22 @@ elif [[ "$ACTION" != "menu" ]]; then
   exit 1
 fi
 
-if [[ "$PROVIDER" == "opencode" ]]; then
-  GLOBAL_SKILLS_DIR="$HOME/.config/opencode/skills"
-  GLOBAL_COMMANDS_DIR="$HOME/.config/opencode/commands"
-  PROJECT_SKILLS_REL=".opencode/skills"
-  PROJECT_COMMANDS_REL=".opencode/commands"
-elif [[ "$PROVIDER" == "claude" ]]; then
+if [[ "$PROVIDER" == "claude" ]]; then
   GLOBAL_SKILLS_DIR="$HOME/.claude/skills"
   GLOBAL_COMMANDS_DIR="$HOME/.claude/commands"
+  GLOBAL_RULES_FILE="$HOME/.claude/CLAUDE.md"
   PROJECT_SKILLS_REL=".claude/skills"
   PROJECT_COMMANDS_REL=".claude/commands"
 elif [[ "$PROVIDER" == "agy" ]]; then
   GLOBAL_SKILLS_DIR="$HOME/.gemini/config/skills"
   GLOBAL_COMMANDS_DIR="$HOME/.gemini/config/skills"
+  GLOBAL_RULES_FILE="$HOME/.gemini/GEMINI.md"
   PROJECT_SKILLS_REL=".agents/skills"
   PROJECT_COMMANDS_REL=".agents/skills"
-elif [[ "$PROVIDER" == "pi" ]]; then
-  GLOBAL_SKILLS_DIR="$HOME/.agents/skills"
-  GLOBAL_COMMANDS_DIR="$HOME/.pi/agent/prompts"
-  PROJECT_SKILLS_REL=".agents/skills"
-  PROJECT_COMMANDS_REL=".pi/prompts"
 else
   GLOBAL_SKILLS_DIR="$HOME/.agents/skills"
   GLOBAL_COMMANDS_DIR="$HOME/.codex/prompts"
+  GLOBAL_RULES_FILE="$HOME/.codex/AGENTS.md"
   PROJECT_SKILLS_REL=".agents/skills"
   PROJECT_COMMANDS_REL=".codex/prompts"
 fi
@@ -263,6 +256,29 @@ reinstall_file() {
     rm -f "$dest"
     cp -f "$src" "$dest"
   fi
+}
+
+setup_rules() {
+  local action="$1" src="$SCRIPT_DIR/AGENTS.md" dest="$GLOBAL_RULES_FILE"
+  [[ -f "$src" ]] || die "missing rules file: $src"
+  [[ ! -L "$dest" && ( ! -e "$dest" || -f "$dest" ) ]] ||
+    die "expected a regular rules file: $dest"
+
+  case "$action" in
+    install)
+      ensure_dir "${dest%/*}"
+      install_file "$src" "$dest"
+      ;;
+    reinstall)
+      ensure_dir "${dest%/*}"
+      reinstall_file "$src" "$dest"
+      ;;
+    uninstall)
+      [[ ! -f "$dest" ]] || cmp -s "$src" "$dest" ||
+        die "refusing to uninstall differing rules: $dest"
+      uninstall_path "$dest"
+      ;;
+  esac
 }
 
 # ── skills ───────────────────────────────────────────────────────────────────
@@ -537,6 +553,7 @@ menu() {
   echo ""
   echo "Run with arguments, e.g.:"
   echo "  ./setup.sh $PROVIDER install skills --global"
+  echo "  ./setup.sh $PROVIDER install rules --global   # $GLOBAL_RULES_FILE"
   echo "  ./setup.sh $PROVIDER install hooks --project"
   echo "  ./setup.sh $PROVIDER reinstall skills --project frontend-patterns"
   echo "  ./setup.sh $PROVIDER install all --project --target /path/to/project"
@@ -556,7 +573,7 @@ case "${ACTION}" in
   menu)        menu ;;
   install | reinstall | uninstall)
     kind="${1:-}"
-    [[ -n "$kind" ]] || die "$ACTION requires skills, commands, hooks, all, or flow"
+    [[ -n "$kind" ]] || die "$ACTION requires skills, commands, hooks, rules, all, or flow"
     shift
 
     scope=""
@@ -592,6 +609,10 @@ case "${ACTION}" in
     [[ -n "$scope" ]] || die "$kind requires --global or --project"
     [[ -z "$PROJECT_TARGET" || "$scope" == "--project" ]] || die "--target can only be used with --project"
     [[ "$kind" != "all" || -z "$name" ]] || die "all does not accept an item name"
+    if [[ "$kind" == rules ]]; then
+      [[ "$scope" == --global ]] || die "rules requires --global"
+      [[ -z "$name" ]] || die "rules does not accept an item name"
+    fi
     if [[ "$kind" == hooks ]]; then
       [[ "$scope" == --project ]] || die "hooks requires --project"
       [[ -z "$name" ]] || die "hooks does not accept an item name"
@@ -614,13 +635,15 @@ case "${ACTION}" in
       skills)    setup_skills "$ACTION" "$scope" "$name" ;;
       commands)  setup_commands "$ACTION" "$scope" "$name" ;;
       hooks)     setup_hooks ;;
+      rules)     setup_rules "$ACTION" ;;
       flow)      setup_flow "$ACTION" ;;
       all)
+        if [[ "$scope" == --global ]]; then setup_rules "$ACTION"; fi
         setup_skills "$ACTION" "$scope" ""
         setup_commands "$ACTION" "$scope" ""
         if [[ "$scope" == --project ]]; then setup_hooks; fi
         ;;
-      *) die "$ACTION requires skills, commands, hooks, all, or flow" ;;
+      *) die "$ACTION requires skills, commands, hooks, rules, all, or flow" ;;
     esac
     ;;
   *)           menu ;;

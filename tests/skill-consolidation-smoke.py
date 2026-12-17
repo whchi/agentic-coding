@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 HOOK_FILES = {"codex": ".codex/hooks.json", "claude": ".claude/settings.json", "agy": ".agents/hooks.json"}
+RULE_FILES = {"codex": ".codex/AGENTS.md", "claude": ".claude/CLAUDE.md", "agy": ".gemini/GEMINI.md"}
 RETIRED = {
     "global": (
         "grilling",
@@ -141,6 +142,10 @@ class PackageTests(unittest.TestCase):
                     expected.add(config)
                     for script in ("limits.py", "pre_tool_use.py"):
                         expected.add(config.parent / "hooks/parallel-limits" / script)
+                else:
+                    rules = self.home / RULE_FILES[provider]
+                    self.assertEqual(rules.read_bytes(), (ROOT / "AGENTS.md").read_bytes())
+                    expected.add(rules.relative_to(self.base))
                 for package in (ROOT / (scope + "-skills")).iterdir():
                     if not package.is_dir() or package.name.startswith("."):
                         continue
@@ -159,6 +164,28 @@ class PackageTests(unittest.TestCase):
                 self.assertEqual(set(before), expected)
                 self.setup_cli("install", "all")
                 self.assertEqual(files(self.base), before)
+
+    def test_global_rules_lifecycle(self):
+        source = (ROOT / "AGENTS.md").read_bytes()
+        for provider, filename in RULE_FILES.items():
+            with self.subTest(provider=provider):
+                self.workspace(provider, "global")
+                path = self.home / filename
+                self.setup_cli("install", "rules", "--dry-run")
+                self.assertFalse(path.parent.exists())
+                self.setup_cli("install", "rules")
+                self.setup_cli("install", "rules")
+                self.assertEqual(files(self.home), {Path(filename): source})
+                path.write_bytes(b"Local instructions\n")
+                self.setup_cli("install", "rules", conflict=True)
+                self.setup_cli("reinstall", "rules", "--dry-run")
+                self.assertEqual(path.read_bytes(), b"Local instructions\n")
+                self.setup_cli("reinstall", "rules")
+                self.assertEqual(path.read_bytes(), source)
+                self.setup_cli("uninstall", "rules", "--dry-run")
+                self.assertEqual(path.read_bytes(), source)
+                self.setup_cli("uninstall", "rules")
+                self.assertFalse(path.exists())
 
     def test_installed_feature_loop_hooks(self):
         for provider, filename in HOOK_FILES.items():
