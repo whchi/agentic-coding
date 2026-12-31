@@ -11,6 +11,7 @@ Start with the smallest step that produces the result you need. Names below use 
 | Situation | Entry and outcome |
 |---|---|
 | A small, understood change | Implement and verify directly. Use relevant engineering skills as needed. |
+| A request has several limits, mappings or exclusions | Use [mos-briefback](global-skills/mos-briefback/SKILL.md) to restate what each constraint applies to before acting. Ask for a brief-back only to check understanding without starting work. |
 | A failure with an unknown cause | Use `debugging-playbook` to narrow it down. A diagnosis request ends with evidence. |
 | Decisions still depend on each other | Use `elenchos` to resolve choices and identify blocked work. |
 | The discussion is ready to share | Invoke [to-spec](commands/to-spec.md) for a local spec or draft. Reuse the existing feature document when present. |
@@ -115,6 +116,7 @@ Scope determines where an item is installed. Invocation determines who can start
 | `handoff` | Compact current work into a durable handoff for another session or agent |
 | `maintainable-code-review` | Compare interfaces before implementation and review maintainability, abstraction and pattern fit |
 | `module-boundaries` | Folder/module organization, persistence/application/domain responsibility placement, and DDD fit/modeling |
+| `mos-briefback` | Restate the user's intent, correct misunderstandings and clarify ambiguities that change the outcome |
 | `reflect` | Propose improvements to project guidance, skills, tooling or verification from session evidence |
 | `testing-strategy` | Test design/review, mock/fake/real collaborator decisions, plus conditional test-first implementation |
 | `why` | Find why code has its shape from the historical record, with confidence tiers |
@@ -137,9 +139,7 @@ Scope determines where an item is installed. Invocation determines who can start
 | Command | Description |
 |---|---|
 | `architecture-review` | Rank architectural improvements across a codebase or module using concrete evidence |
-| `bro` | Explain the previous message in plain language with missing context |
 | `code-review` | Code review workflow |
-| `in-your-own-words` | Restate the user's goals and problem in your own words |
 | `qa` | Scoped acceptance tests and browser Back / Forward / Reload state verification |
 | `skill-authoring` | Review an existing skill/command draft or distill source material into a reusable skill/command |
 | `to-spec` | Turn settled discussion into an independent local spec or draft, preserving open questions |

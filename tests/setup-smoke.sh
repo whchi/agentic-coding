@@ -175,6 +175,9 @@ assert_not_contains "$output" '=== pi ==='
 assert_file "$ALL_HOME/.agents/skills/api-design/SKILL.md"
 assert_file "$ALL_HOME/.claude/skills/api-design/SKILL.md"
 assert_file "$ALL_HOME/.gemini/config/skills/api-design/SKILL.md"
+assert_file "$ALL_HOME/.agents/skills/mos-briefback/SKILL.md"
+assert_file "$ALL_HOME/.claude/skills/mos-briefback/SKILL.md"
+assert_file "$ALL_HOME/.gemini/config/skills/mos-briefback/SKILL.md"
 assert_file "$ALL_HOME/.codex/prompts/update-codemaps.md"
 assert_file "$ALL_HOME/.claude/commands/update-codemaps.md"
 assert_file "$ALL_HOME/.gemini/config/skills/update-codemaps/SKILL.md"
@@ -252,16 +255,13 @@ HOME="$ALL_HOME" "$ROOT/setup.sh" all reinstall all --global >/dev/null
 HOME="$ALL_HOME" "$ROOT/setup.sh" all reinstall all --project --target "$ALL_TARGET" >/dev/null
 
 assert_not_exists "$ALL_HOME/.agents/skills/grilling"
-assert_file "$ALL_HOME/.agents/skills/bro/SKILL.md"
-assert_not_exists "$ALL_HOME/.agents/skills/bro/agents/openai.yaml"
+assert_file "$ALL_HOME/.agents/skills/qa/SKILL.md"
+assert_not_exists "$ALL_HOME/.agents/skills/qa/agents/openai.yaml"
 assert_not_exists "$ALL_HOME/.claude/skills/verification-harness"
 assert_not_exists "$ALL_HOME/.gemini/config/skills/verification-harness"
-assert_file "$ALL_HOME/.codex/prompts/bro.md"
-assert_file "$ALL_HOME/.claude/commands/bro.md"
-assert_file "$ALL_HOME/.gemini/config/skills/bro/SKILL.md"
-assert_file "$ALL_HOME/.codex/prompts/in-your-own-words.md"
-assert_file "$ALL_HOME/.claude/commands/in-your-own-words.md"
-assert_file "$ALL_HOME/.gemini/config/skills/in-your-own-words/SKILL.md"
+assert_file "$ALL_HOME/.codex/prompts/qa.md"
+assert_file "$ALL_HOME/.claude/commands/qa.md"
+assert_file "$ALL_HOME/.gemini/config/skills/qa/SKILL.md"
 assert_not_exists "$ALL_HOME/.codex/prompts/debug-triage.md"
 assert_not_exists "$ALL_HOME/.claude/commands/mock-or-not.md"
 assert_not_exists "$ALL_HOME/.gemini/config/skills/debug-triage"
@@ -271,10 +271,9 @@ assert_not_exists "$ALL_TARGET/.codex/prompts/ddd-fit-check.md"
 assert_not_exists "$ALL_TARGET/.claude/commands/design-pattern-fit.md"
 assert_not_exists "$ALL_TARGET/.agents/skills/mock-or-not"
 
-# Reinstalling agy skills alone must not delete installed agy commands (e.g. bro).
+# Reinstalling agy skills alone must not delete installed agy commands.
 HOME="$ALL_HOME" "$ROOT/setup.sh" agy reinstall skills --global >/dev/null
-assert_file "$ALL_HOME/.gemini/config/skills/bro/SKILL.md"
-assert_file "$ALL_HOME/.gemini/config/skills/in-your-own-words/SKILL.md"
+assert_file "$ALL_HOME/.gemini/config/skills/qa/SKILL.md"
 
 [[ -d "$ALL_HOME/.agents/skills/custom-third-party" ]] || fail "reinstall should preserve custom global codex skill"
 [[ -d "$ALL_HOME/.claude/skills/custom-third-party" ]] || fail "reinstall should preserve custom global claude skill"
